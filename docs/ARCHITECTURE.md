@@ -1,93 +1,125 @@
-## Project architeture
+## Project architecture
+
 ```
 SECSTAT/
-│
-├── app.R                                      — M1 [Rayan] & M6 [Abdelrahman]
-├── DESCRIPTION                                — M1 [Rayan]
-├── renv.lock                                  — M1 [Rayan]
-├── README.md                                  — M1 [Rayan]
-├── ROLES.md                                   — M1 [Rayan]
-├── CONTRIBUTING.md                            — M1 [Rayan]
-│
-├── docs/                                      — M1 [Rayan] (project-level docs)
-│   ├── ARCHITECTURE.md                        — M1 [Rayan]
-│   ├── FUNCTION_CONTRACT.md                   — M1 [Rayan]
-│   ├── PROJECT_PLAN.md                        — M1 [Rayan]
-│   ├── TESTING.md                             — M1 [Rayan] (with M9 [Omar Tarek])
-│   ├── REPRODUCIBILITY.md                     — M1 [Rayan] (with M9 [Omar Tarek])
-│   └── Roles/                                 — M1 [Rayan]
-│
-├── research/                                  — M2 [Remas] (research content)
-│   ├── RESEARCH_PROPOSAL.md                   — M2 [Remas]
-│   ├── HYPOTHESES.md                          — M2 [Remas]
-│   ├── VARIABLE_DICTIONARY.md                 — M2 [Remas]
-│   ├── METHODOLOGY.md                         — M2 [Remas]
-│   └── RESULTS_LOG.md                         — M2 [Remas]
-│
-├── simulation/                                — M8 [Tamim]
-│   ├── SIMULATION_MODEL.md                    — M8 [Tamim]
-│   ├── generate_dataset.R                     — M8 [Tamim]
-│   └── scenarios.json                         — M8 [Tamim]
-│
-├── data/
-│   ├── raw/                                   — M8 [Tamim]
-│   ├── processed/                             — M8 [Tamim]
-│   ├── DATA_DICTIONARY.md                     — M1 [Rayan] (from M8 [Tamim] input)
-│   └── DATA_PROVENANCE.md                     — M1 [Rayan] (from M8 [Tamim] input)
-│
-├── R/
-│   ├── statistics/
-│   │   ├── descriptive.R                      — M1 [Rayan]
-│   │   ├── correlation.R                      — M1 [Rayan]
-│   │   ├── simple_regression.R                — M3 [Basouny]
-│   │   ├── multiple_regression.R              — M3 [Basouny]
-│   │   ├── polynomial_regression.R            — M3 [Basouny]
-│   │   ├── prediction.R                       — M3 [Basouny]
-│   │   ├── regression_plots.R                 — M3 [Basouny]
-│   │   ├── anova_one_way.R                    — M1 [Rayan] & M3 [Basouny]
-│   │   ├── posthoc.R                          — M1 [Rayan] & M3 [Basouny]
-│   │   ├── diagnostics.R                      — M1 [Rayan]
-│   │   ├── model_comparison.R                 — M3 [Basouny]
-│   │   └── validation_tests.R                 — M9 [Omar Tarek]
-│   │
-│   ├── services/
-│   │   ├── database.R                         — M4 [Jomana]
-│   │   ├── simulation_service.R               — M4 [Jomana]
-│   │   ├── dataset_service.R                  — M4 [Jomana]
-│   │   ├── report_service.R                   — M4 [Jomana]
-│   │   ├── analysis_service.R                 — M5 [Haneen]
-│   │   └── prediction_service.R               — M5 [Haneen]
-│   │
-│   ├── core/
-│   │   ├── config.R                           — M1 [Rayan]
-│   │   ├── validators.R                       — M5 [Haneen]
-│   │   ├── helpers.R                          — M1 [Rayan]
-│   │   └── theme.R                            — M1 [Rayan] & M7 [Nabila]
-│   │
-│   └── interface/
-│       ├── mod_predictor.R                    — M2 [Remas] & M7 [Nabila]
-│       ├── mod_dashboard.R                    — M6 [Abdelrahman]
-│       ├── mod_simulation.R                   — M6 [Abdelrahman]
-│       ├── mod_datasets.R                     — M6 [Abdelrahman]
-│       ├── mod_regression.R                   — M7 [Nabila] & M6 [Abdelrahman]
-│       ├── mod_traffic_levels.R               — M7 [Nabila] & M6 [Abdelrahman]
-│       ├── mod_diagnostics.R                  — M7 [Nabila]
-│       ├── mod_model_comparison.R             — M7 [Nabila]
-│       ├── mod_reports.R                      — M7 [Nabila]
-│       └── charts.R                           — M7 [Nabila]
-│
-├── www/
-│   ├── images/
-│   └── icons/
-│
-├── reports/
-│   ├── README.md                              — unassigned 
-│   ├── report_template.Rmd                    — M4 [Jomana]
-│   ├── generated/                             — M4 [Jomana]
-│   └── figures/                               — M7 [Nabila]
-│
-└── tests/                                     — M9 [Omar Tarek]
-    └── testthat/
-        ├── test-reproducibility.R             — M9 [Omar Tarek]
-        ├── test-analysis.R                    — M9 [Omar Tarek]
-        └── test-prediction.R                  — M9 [Omar Tarek]
+|
+|-- README.md                                    — M1 [Rayan]
+|-- Roles.md                                     — M1 [Rayan]
+|
+|-- backend/                                     -- Python Flask API
+|   |-- app.py                                   — M1 [Rayan] & M6 [Abdelrahman]
+|   |-- config.py                                — M1 [Rayan]
+|   |-- database.py                              — M4 [Jomana]
+|   |
+|   |-- routes/                                  -- API endpoints
+|   |   |-- analysis.py                           — M6 [Abdelrahman]
+|   |   |-- datasets.py                           — M6 [Abdelrahman]
+|   |   |-- prediction.py                         — M6 [Abdelrahman]
+|   |   |-- reports.py                            — M6 [Abdelrahman]
+|   |   `-- simulation.py                         — M6 [Abdelrahman]
+|   |
+|   |-- r_engine/
+|   |   `-- r_runner.py                           — M4 [Jomana]
+|   |
+|   |-- services/
+|   |   |-- analysis_service.py                   — M5 [Haneen]
+|   |   |-- dataset_service.py                    — M4 [Jomana]
+|   |   |-- prediction_service.py                 — M5 [Haneen]
+|   |   |-- report_service.py                     — M4 [Jomana]
+|   |   `-- simulation_service.py                 — M4 [Jomana]
+|   |
+|   `-- utils/
+|       |-- helpers.py                            — M1 [Rayan]
+|       `-- validators.py                         — M5 [Haneen]
+|
+|-- data/
+|   |-- raw/                                      — M8 [Tamim]
+|   |-- processed/                                — M8 [Tamim]
+|   |-- DATA_DICTIONARY.md                        — M1 [Rayan] (from M8 [Tamim] input)
+|   `-- DATA_PROVENANCE.md                        — M1 [Rayan] (from M8 [Tamim] input)
+|
+|-- docs/                                        — M1 [Rayan] (project-level docs)
+|   |-- API_CONTRACT.md                           — M1 [Rayan]
+|   |-- ARCHITECTURE.md                           — M1 [Rayan]
+|   |-- PROJECT_PLAN.md                           — M1 [Rayan]
+|   |-- REPRODUCIBILITY.md                        — M1 [Rayan] (with M9 [Omar Tarek])
+|   |-- TESTING.md                                — M1 [Rayan] (with M9 [Omar Tarek])
+|   |
+|   |-- Roles/
+|   |   |-- Instructions.md                       — M1 [Rayan]
+|   |   |-- M1_Rayan.md                           — M1 [Rayan]
+|   |   |-- M2_Remas.md                           — M2 [Remas]
+|   |   |-- M3_Basouny.md                         — M3 [Basouny]
+|   |   |-- M4_Jomana.md                          — M4 [Jomana]
+|   |   |-- M5_Haneen.md                          — M5 [Haneen]
+|   |   |-- M6_Abdelrahman.md                     — M6 [Abdelrahman]
+|   |   |-- M7_Nabila.md                          — M7 [Nabila]
+|   |   |-- M8_Tamim.md                           — M8 [Tamim]
+|   |   `-- M9_Omar_Tarek.md                      — M9 [Omar Tarek]
+|   |
+|   `-- research/
+|       |-- RESEARCH_PROPOSAL.md                  — M2 [Remas]
+|       |-- RESULTS_LOG.md                        — M2 [Remas]
+|       `-- VARIABLE_DICTIONARY.md                — M2 [Remas]
+|
+|-- frontend/                                    -- HTML, CSS and JavaScript UI
+|   |-- index.html                               — M6 [Abdelrahman]
+|   |
+|   |-- assets/
+|   |   |-- icons/
+|   |   `-- images/
+|   |       `-- SECSTAT Logo.jpg                 — M7 [Nabila]
+|   |
+|   |-- css/
+|   |   |-- layout.css                            — M7 [Nabila]
+|   |   |-- pages.css                             — M7 [Nabila]
+|   |   `-- style.css                             — M7 [Nabila]
+|   |
+|   |-- js/
+|   |   |-- analysis.js                           — M7 [Nabila]
+|   |   |-- api.js                                — M6 [Abdelrahman]
+|   |   |-- app.js                                — M6 [Abdelrahman]
+|   |   |-- charts.js                             — M7 [Nabila]
+|   |   |-- dashboard.js                          — M6 [Abdelrahman]
+|   |   |-- datasets.js                           — M6 [Abdelrahman]
+|   |   |-- predictor.js                          — M2 [Remas] & M7 [Nabila]
+|   |   `-- simulation.js                         — M6 [Abdelrahman]
+|   |
+|   `-- pages/
+|       |-- datasets.html                         — M6 [Abdelrahman]
+|       |-- diagnostics.html                      — M7 [Nabila]
+|       |-- model_comparison.html                 — M7 [Nabila]
+|       |-- predictor.html                        — M2 [Remas] & M7 [Nabila]
+|       |-- regression.html                       — M7 [Nabila] & M6 [Abdelrahman]
+|       |-- reports.html                          — M7 [Nabila]
+|       |-- simulation.html                       — M6 [Abdelrahman]
+|       `-- traffic_levels.html                    — M7 [Nabila] & M6 [Abdelrahman]
+|
+|-- r_engine/                                    -- R statistical functions
+|   |-- anova_one_way.R                           — M1 [Rayan] & M3 [Basouny]
+|   |-- correlation.R                             — M1 [Rayan]
+|   |-- descriptive.R                             — M1 [Rayan]
+|   |-- diagnostics.R                             — M1 [Rayan]
+|   |-- model_comparison.R                        — M3 [Basouny]
+|   |-- multiple_regression.R                     — M3 [Basouny]
+|   |-- polynomial_regression.R                   — M3 [Basouny]
+|   |-- posthoc.R                                 — M1 [Rayan] & M3 [Basouny]
+|   |-- prediction.R                              — M3 [Basouny]
+|   |-- regression_plots.R                        — M3 [Basouny]
+|   |-- simple_regression.R                       — M3 [Basouny]
+|   `-- validation_tests.R                        — M9 [Omar Tarek]
+|
+|-- reports/
+|   |-- figures/                                  — M7 [Nabila]
+|   `-- generated/                                — M4 [Jomana]
+|
+|-- simulation/                                  — M8 [Tamim]
+|   |-- SIMULATION_MODEL.md                       — M8 [Tamim]
+|   |-- generate_dataset.py                       — M8 [Tamim]
+|   `-- scenarios.json                            — M8 [Tamim]
+|
+`-- tests/                                       — M9 [Omar Tarek]
+    |-- test_analysis.py                          — M9 [Omar Tarek]
+    |-- test_prediction.py                        — M9 [Omar Tarek]
+    `-- test_reproducibility.py                   — M9 [Omar Tarek]
+```
