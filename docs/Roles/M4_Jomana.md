@@ -1,54 +1,48 @@
-# 2. Statistical Engineering — Diagnostics & Validation
 
-**Member:** M4 [Jomana]
-
-**Primary ownership:** Regression diagnostics, model comparison, and validation; shared descriptive and correlation statistics.
-
+# 3. Backend Engineering — Python & Flask
+ 
+**Members:** M4 [Jomana] + M5 [Haneen]
+ 
+**Primary ownership:** Backend services, database, and communication between Flask and R. M4 provides the data, M5 runs the analysis, and each depends on the other.
+ 
+## M4 [Jomana] — Data, Storage & Reports
+ 
 ### Responsibilities
-
-- Diagnose residual behavior, normality, heteroscedasticity, multicollinearity, and influential observations.
-- Compare candidate models using adjusted R², AIC/BIC, nested tests, and cross-validated RMSE.
-- Recommend the final predictor and validate fitted results against references and simulation ground truth.
-- Co-develop the shared descriptive and correlation functions with M1.
-
+ 
+- Database models and CRUD for datasets, analysis runs, model results and reports.
+- Simulation service: call the simulator in `simulation/`, store the output as immutable raw data with its seed and version.
+- Dataset service: upload, column validation, previews, processed copies.
+- Report service: assemble reports from stored results and figures, with exports.
+- Support M1 with the business logic behind the routes.
 ### Assigned files
-
+ 
 ```text
-SECSTAT/
-└── R/
-    └── statistics/
-        ├── diagnostics.R
-        ├── model_comparison.R
-        ├── validation_tests.R
-        ├── descriptive.R                   (shared with M1 [Rayan])
-        └── correlation.R                   (shared with M1 [Rayan])
+backend/
+├── database.py
+└── services/
+    ├── simulation_service.py
+    ├── dataset_service.py
+    └── report_service.py
 ```
-
+ 
 ### Depends on
-
-- **M1 [Rayan]:** function contract and shared-statistics conventions.
-- **M2 [Remas]:** hypotheses and model-selection criteria.
-- **M3 [Basouny]:** fitted models and candidate predictions.
-- **M9 [Tamim]:** datasets and the documented generating equation.
-- **M10 [Omar Tarek]:** reference-test results and test failures.
-
+ 
+- **M8 [Tamim ]:** the interface for calling the generator.
+- **M5 [Haneen]:** results to store.
+- **M1 [Rayan ]:** route requirements, `validators.py` and `helpers.py`.
 ### Provides to
-
-- **M1 [Rayan]:** shared statistics results and final model recommendation.
-- **M2 [Remas]:** final model choice and validation findings for interpretation.
-- **M3 [Basouny]:** diagnostics and model-selection feedback.
-- **M6 [Haneen]:** model recommendation and expected result shapes.
-- **M8 [Nabila]:** diagnostic and model-comparison tables for the interface.
-- **M9 [Tamim]:** feedback when simulated data cannot support the planned models.
-- **M10 [Omar Tarek]:** validation results and reference values.
-
+ 
+- **M5 [Haneen]:** stored datasets to send to R.
+- **M1 [Rayan ]:** services for the simulation, dataset and report routes.
+- **M6 [Abdelrahman], M7 [Nabila]:** datasets and reports shown in the interface.
 ### Timeline
-
+ 
 | Phase | Task |
 |---|---|
-| 1. Research design & contracts | Agree criteria and result tables with M1 and M2 |
-| 2. Foundations | Diagnose the first reproducible dataset |
-| 3. Core build | Implement diagnostics, comparisons, and validation |
-| 4. Integration | Recommend the final model to M2, M3, and M6 |
-| 5. Testing & validation | Check against simulation ground truth and reference values |
-| 6. Final report & presentation | Deliver diagnostic and comparison results |
+| 1. Research design & contracts | Agree the database schema and generator interface with M1 and M8 [Tamim] |
+| 2. Foundations | `database.py` and dataset CRUD |
+| 3. Core build | Simulation and dataset services; store analysis results from M5 |
+| 4. Integration | Report service on real results; connect to M1's routes |
+| 5. Testing & validation | Fix data-handling bugs; check raw data is never overwritten |
+| 6. Final report & presentation | Final report exports for the paper |
+ 
