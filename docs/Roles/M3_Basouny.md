@@ -1,9 +1,9 @@
 
 # 2. Statistical Engineering — R
  
-**Members:** M3 [Basouny] (with M1 [Rayan] supporting diagnostics/supporting stats and M9 [Omar Tarek] supporting validation)
+**Members:** M3 [Basouny] (with M8 [Tamim] owning supporting statistics and diagnostics, M1 [Rayan] assisting, and M9 [Omar Tarek] supporting validation)
  
-**Primary ownership:** Statistical modeling, model comparison, and prediction in R. M3 builds and compares the models; M1 runs diagnostics and supporting tests; M9 validates against ground truth.
+**Primary ownership:** Statistical modeling, model comparison, and prediction in R. M3 builds and compares the models; M8 owns supporting tests and diagnostics with M1's assistance; M9 validates against ground truth.
  
 ## M3 [Basouny] — Regression, Polynomial Models, Model Comparison & Prediction
  
@@ -30,11 +30,11 @@ r_engine/
 ### Depends on
  
 - **M2 [Remas ]:** model equations, hypotheses, and model selection criteria.
-- **M8 [Tamim ]:** the dataset.
-- **M1 [Rayan ]:** JSON structure and regression diagnostics (`diagnostics.R`).
+- **M1 [Rayan]:** the dataset and ground-truth equation.
+- **M8 [Tamim]:** JSON structure and regression diagnostics (`diagnostics.R`), with M1 [Rayan] assisting.
 ### Provides to
  
-- **M1 [Rayan]:** fitted models to diagnose (`diagnostics.R`).
+- **M8 [Tamim], with M1 [Rayan]'s assistance:** fitted models to diagnose (`diagnostics.R`).
 - **M5 [Haneen]:** R scripts, final model recommendation, and results, which reach the interface through M1's routes.
 - **M2 [Remas], M7 [Nabila]:** model output, final model recommendation, and plot data for the predictor and regression pages.
 - **M9 [Omar Tarek]:** fitted models and final model choice for ground-truth validation (`validation_tests.R`).
@@ -43,8 +43,8 @@ r_engine/
 | Phase | Task |
 |---|---|
 | 1. Research design & contracts | Agree equations and selection criteria with M2 and JSON output with M1 |
-| 2. Foundations | Simple regression script (descriptive, correlation, and diagnostics are written by M1) |
+| 2. Foundations | Simple regression script; M8 writes descriptive, correlation, and diagnostics scripts with M1's assistance |
 | 3. Core build | Multiple and polynomial regression; model comparison (`model_comparison.R`); plot data |
 | 4. Integration | `prediction.R` with intervals using the final chosen model; share recommendation with M2 and M5 |
-| 5. Testing & validation | Fix issues found by M1's diagnostics and M9 [Omar Tarek]'s validation; check against reference calculations |
+| 5. Testing & validation | Fix issues found by M8's diagnostics (with M1's assistance) and M9 [Omar Tarek]'s validation; check against reference calculations |
 | 6. Final report & presentation | Provide final model tables, comparison results, and figures for the paper |

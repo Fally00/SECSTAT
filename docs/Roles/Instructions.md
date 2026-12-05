@@ -5,7 +5,7 @@
 - **Team size:** 9 members
 - **Project Leader:** Member 1
 - **Structure:** 5 teams
-- **Workload balance:** Member 1 also owns or co-owns a few small statistics and data documentation files, so the heavier roles stay in balance with the rest.
+- **Workload balance:** Member 1 owns project coordination, documentation, application foundations, shared frontend work, common helpers, and simulation/data engineering; M8 owns supporting statistics scripts with M1 assisting.
 
 Each member has clear responsibilities and file ownership. **No team works alone:** the Impact Predictor only works if every link in the delivery chain below works, so every role lists what it needs from other members and what it hands over.
 
@@ -21,7 +21,7 @@ The team has 9 members in 5 teams. The teams depend on each other through a deli
 | Statistical Engineering | 2 | Regression, polynomial models, prediction, diagnostics, model comparison, validation |
 | Services | 2 | Database, dataset, simulation, report, analysis and prediction services, validation of inputs |
 | Interface | 2 | Data pages, dashboard, statistical pages, shared charts |
-| Data & QA | 2 | Simulator and dataset, testing, reproducibility |
+| Data & QA | 2 | Simulation/data engineering (M1) plus testing and reproducibility (M9) |
 
 ---
 
@@ -43,9 +43,9 @@ The team has 9 members in 5 teams. The teams depend on each other through a deli
 ```text
 M2 defines variables & hypotheses
         ↓
-M8 [Tamim] simulates the dataset (+ ground truth)
+M1 [Rayan] simulates the dataset (+ ground truth)
         ↓
-M3 / M1 write the statistics functions (R/statistics/)
+M3 / M8 write the statistics functions (R/statistics/), with M1 assisting M8
         ↓
 M4 stores datasets, runs, reports    M5 validates inputs and runs analyses
         ↓                                   ↓
@@ -60,25 +60,25 @@ M9 [Omar Tarek] tests and validates the whole chain end to end
 
 | Who needs it | From | What | Where it lives |
 |---|---|---|---|
-| M8 [Tamim] | M2 | Variable definitions, units, ranges, expected relationships | `research/VARIABLE_DICTIONARY.md` |
+| M1 [Rayan] | M2 | Variable definitions, units, ranges, expected relationships | `research/VARIABLE_DICTIONARY.md` |
 | M3, M1 | M2 | Model equations, hypotheses, model selection criteria | `research/HYPOTHESES.md`, `research/METHODOLOGY.md` |
-| M3, M1, M4 | M8 [Tamim] | Generator, dataset and the true generating equation | `simulation/`, `data/raw/` |
+| M3, M4, M8 | M1 [Rayan] | Generator, dataset and the true generating equation | `simulation/`, `data/raw/` |
 | M5 | M1, M3 | Statistics functions and what they return | `R/statistics/`, `docs/FUNCTION_CONTRACT.md` |
 | M5 | M4 | Datasets to analyze | `R/services/dataset_service.R` |
 | M4 | M5 | Input validators | `R/core/validators.R` |
 | M4, M5 | M1 | Shared helpers and configuration, including load-level thresholds | `R/core/helpers.R`, `R/core/config.R` |
-| M1 | M8 [Tamim] | Seed, version and parameters of each dataset | `data/DATA_DICTIONARY.md`, `data/DATA_PROVENANCE.md` |
+| M8 [Tamim] | M1 [Rayan] | Datasets and true generating equation for statistical analysis | `data/raw/`, `simulation/SIMULATION_MODEL.md` |
 | M4 | M5 | Analysis and prediction results to store | `R/services/analysis_service.R`, `R/services/prediction_service.R` |
 | M2, M6, M7 | M4, M5 | Service functions behind every page | `R/services/` |
 | M2, M6, M7 | M1 | App layout and shared theme | `app.R`, `R/core/theme.R` |
 | M2, M6 | M7 | Shared plotly chart helpers | `R/interface/charts.R` |
 | M7 | M6 | Selected dataset shared between pages | `app.R` |
 | M2, M5 | M3 | Which model is the final predictor | `R/statistics/model_comparison.R` |
-| M9 [Omar Tarek] | M8 [Tamim] | Ground truth to check that the models recover it | `simulation/SIMULATION_MODEL.md` |
+| M9 [Omar Tarek] | M1 [Rayan] | Ground truth to check that the models recover it | `simulation/SIMULATION_MODEL.md` |
 | M9 [Omar Tarek] | Everyone | Merged code, seeds, reference results | `tests/testthat/` |
 | Everyone | M9 [Omar Tarek] | Bug reports and test results | `docs/TESTING.md` |
 
-**Example:** the Impact Predictor page (M2, M7) needs a chart helper from M7, a prediction service from M5, a prediction function and model choice from M3, and a dataset from M8 [Tamim].
+**Example:** the Impact Predictor page (M2, M7) needs a chart helper from M7, a prediction service from M5, a prediction function and model choice from M3, and a dataset from M1 [Rayan].
 
 ---
 
@@ -92,7 +92,7 @@ M9 [Omar Tarek] tests and validates the whole chain end to end
 6. Statistical calculations live in `R/statistics/` and are not duplicated in services or interface files. The load-level bands are fixed thresholds, not statistics.
 7. **Interfaces first:** any new or changed function input or returned column is added to `docs/FUNCTION_CONTRACT.md` before the code is written.
 8. **Mock until real:** if you are waiting for another team, write a stub that returns sample data matching the function contract, and tell the owner and Member 1 the same day.
-9. Changes to the simulator go through `SIMULATION_MODEL.md` with a version bump and notice to M1 [Rayan], M3 [Basouny] and M9 [Omar Tarek].
+9. M1 [Rayan] records simulator changes in `SIMULATION_MODEL.md` with a version bump and notifies M3 [Basouny], M8 [Tamim] and M9 [Omar Tarek].
 10. Raw data is never overwritten, and every dataset records its seed and simulator version.
 11. Research conclusions must be supported by actual results and must state that the data is simulated.
 12. Interface modules follow the shared theme.
