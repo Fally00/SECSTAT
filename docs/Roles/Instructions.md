@@ -45,13 +45,13 @@ M2 defines variables & hypotheses
         ↓
 M1 [Rayan] simulates the dataset (+ ground truth)
         ↓
-M3 / M8 write the statistics functions (R/statistics/), with M1 assisting M8
+M3 / M8 write the statistics functions (`r_engine/`), with M1 assisting M8
         ↓
 M4 stores datasets, runs, reports    M5 validates inputs and runs analyses
         ↓                                   ↓
-M1 / M6 connect everything in app.R
+M1 / M6 connect everything through the Flask backend
         ↓
-M6 / M7 / M2 show it in the interface (R/interface/)
+M6 / M7 / M2 show it in the browser interface (`frontend/`)
         ↓
 M9 [Omar Tarek] tests and validates the whole chain end to end
 ```
@@ -60,22 +60,21 @@ M9 [Omar Tarek] tests and validates the whole chain end to end
 
 | Who needs it | From | What | Where it lives |
 |---|---|---|---|
-| M1 [Rayan] | M2 | Variable definitions, units, ranges, expected relationships | `research/VARIABLE_DICTIONARY.md` |
-| M3, M1 | M2 | Model equations, hypotheses, model selection criteria | `research/HYPOTHESES.md`, `research/METHODOLOGY.md` |
+| M1 [Rayan] | M2 | Variable definitions, units, ranges, expected relationships | `docs/research/VARIABLE_DICTIONARY.md` |
+| M3, M1 | M2 | Model equations, hypotheses, model selection criteria | `docs/research/HYPOTHESES.md`, `docs/research/METHODOLOGY.md` |
 | M3, M4, M8 | M1 [Rayan] | Generator, dataset and the true generating equation | `simulation/`, `data/raw/` |
-| M5 | M1, M3 | Statistics functions and what they return | `R/statistics/`, `docs/FUNCTION_CONTRACT.md` |
-| M5 | M4 | Datasets to analyze | `R/services/dataset_service.R` |
-| M4 | M5 | Input validators | `R/core/validators.R` |
-| M4, M5 | M1 | Shared helpers and configuration, including load-level thresholds | `R/core/helpers.R`, `R/core/config.R` |
+| M5 | M3, M8 | Statistics functions and their outputs | `r_engine/`, `docs/API_CONTRACT.md` |
+| M5 | M4 | Datasets to analyze | `backend/services/dataset_service.py` |
+| M4, M5 | M1 | Input validation, helpers, and configuration | `backend/utils/`, `backend/config.py` |
 | M8 [Tamim] | M1 [Rayan] | Datasets and true generating equation for statistical analysis | `data/raw/`, `simulation/SIMULATION_MODEL.md` |
-| M4 | M5 | Analysis and prediction results to store | `R/services/analysis_service.R`, `R/services/prediction_service.R` |
-| M2, M6, M7 | M4, M5 | Service functions behind every page | `R/services/` |
-| M2, M6, M7 | M1 | App layout and shared theme | `app.R`, `R/core/theme.R` |
-| M2, M6 | M7 | Shared plotly chart helpers | `R/interface/charts.R` |
-| M7 | M6 | Selected dataset shared between pages | `app.R` |
-| M2, M5 | M3 | Which model is the final predictor | `R/statistics/model_comparison.R` |
+| M4 | M5 | Analysis and prediction results to store | `backend/services/analysis_service.py`, `backend/services/prediction_service.py` |
+| M2, M6, M7 | M4, M5 | Service functions behind each page | `backend/services/` |
+| M2, M6, M7 | M1 | Routes and shared frontend foundation | `backend/routes/`, `frontend/` |
+| M2, M6 | M7 | Shared chart helpers | `frontend/js/charts.js` |
+| M7 | M6 | Selected dataset shared between pages | `frontend/js/app.js` |
+| M2, M5 | M3 | Which model is the final predictor | `r_engine/model_comparison.R` |
 | M9 [Omar Tarek] | M1 [Rayan] | Ground truth to check that the models recover it | `simulation/SIMULATION_MODEL.md` |
-| M9 [Omar Tarek] | Everyone | Merged code, seeds, reference results | `tests/testthat/` |
+| M9 [Omar Tarek] | Everyone | Merged code, seeds, reference results | `tests/` |
 | Everyone | M9 [Omar Tarek] | Bug reports and test results | `docs/TESTING.md` |
 
 **Example:** the Impact Predictor page (M2, M7) needs a chart helper from M7, a prediction service from M5, a prediction function and model choice from M3, and a dataset from M1 [Rayan].
@@ -89,8 +88,8 @@ M9 [Omar Tarek] tests and validates the whole chain end to end
 3. Do not modify another team's module without coordinating with its owner.
 4. All code goes through Git branches and pull requests.
 5. Every major feature has at least one test.
-6. Statistical calculations live in `R/statistics/` and are not duplicated in services or interface files. The load-level bands are fixed thresholds, not statistics.
-7. **Interfaces first:** any new or changed function input or returned column is added to `docs/FUNCTION_CONTRACT.md` before the code is written.
+6. Statistical calculations live in `r_engine/` and are not duplicated in services or interface files. The load-level bands are fixed thresholds, not statistics.
+7. **Interfaces first:** any new or changed function input or returned column is added to `docs/API_CONTRACT.md` before the code is written.
 8. **Mock until real:** if you are waiting for another team, write a stub that returns sample data matching the function contract, and tell the owner and Member 1 the same day.
 9. M1 [Rayan] records simulator changes in `SIMULATION_MODEL.md` with a version bump and notifies M3 [Basouny], M8 [Tamim] and M9 [Omar Tarek].
 10. Raw data is never overwritten, and every dataset records its seed and simulator version.
@@ -98,6 +97,8 @@ M9 [Omar Tarek] tests and validates the whole chain end to end
 12. Interface modules follow the shared theme.
 13. Long-running R jobs use timeouts.
 14. Each team documents its component well enough for others to maintain it.
+15. Work on a feature branch and request review from listed owners before merging shared changes.
+16. Keep the architecture and role assignments aligned; document reproducibility details and report relevant test results with each change.
 
 ---
 

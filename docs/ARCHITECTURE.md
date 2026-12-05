@@ -33,10 +33,10 @@ SECSTAT/
 |       `-- validators.py                         — M5 [Haneen]
 |
 |-- data/
-|   |-- raw/                                      — M8 [Tamim]
-|   |-- processed/                                — M8 [Tamim]
-|   |-- DATA_DICTIONARY.md                        — M1 [Rayan] (from M8 [Tamim] input)
-|   `-- DATA_PROVENANCE.md                        — M1 [Rayan] (from M8 [Tamim] input)
+|   |-- raw/                                      — M1 [Rayan]
+|   |-- processed/                                — M1 [Rayan]
+|   |-- DATA_DICTIONARY.md                        — M1 [Rayan]
+|   `-- DATA_PROVENANCE.md                        — M1 [Rayan]
 |
 |-- docs/                                        — M1 [Rayan] (project-level docs)
 |   |-- API_CONTRACT.md                           — M1 [Rayan]
@@ -96,14 +96,14 @@ SECSTAT/
 |       `-- traffic_levels.html                    — M7 [Nabila] & M6 [Abdelrahman]
 |
 |-- r_engine/                                    -- R statistical functions
-|   |-- anova_one_way.R                           — M1 [Rayan] & M3 [Basouny]
-|   |-- correlation.R                             — M1 [Rayan]
-|   |-- descriptive.R                             — M1 [Rayan]
-|   |-- diagnostics.R                             — M1 [Rayan]
+|   |-- anova_one_way.R                           — M8 [Tamim], with M1 [Rayan] assisting
+|   |-- correlation.R                             — M8 [Tamim], with M1 [Rayan] assisting
+|   |-- descriptive.R                             — M8 [Tamim], with M1 [Rayan] assisting
+|   |-- diagnostics.R                             — M8 [Tamim], with M1 [Rayan] assisting
 |   |-- model_comparison.R                        — M3 [Basouny]
 |   |-- multiple_regression.R                     — M3 [Basouny]
 |   |-- polynomial_regression.R                   — M3 [Basouny]
-|   |-- posthoc.R                                 — M1 [Rayan] & M3 [Basouny]
+|   |-- posthoc.R                                 — M8 [Tamim], with M1 [Rayan] assisting
 |   |-- prediction.R                              — M3 [Basouny]
 |   |-- regression_plots.R                        — M3 [Basouny]
 |   |-- simple_regression.R                       — M3 [Basouny]
@@ -113,10 +113,10 @@ SECSTAT/
 |   |-- figures/                                  — M7 [Nabila]
 |   `-- generated/                                — M4 [Jomana]
 |
-|-- simulation/                                  — M8 [Tamim]
-|   |-- SIMULATION_MODEL.md                       — M8 [Tamim]
-|   |-- generate_dataset.py                       — M8 [Tamim]
-|   `-- scenarios.json                            — M8 [Tamim]
+|-- simulation/                                  — M1 [Rayan]
+|   |-- SIMULATION_MODEL.md                       — M1 [Rayan]
+|   |-- generate_dataset.py                       — M1 [Rayan]
+|   `-- scenarios.json                            — M1 [Rayan]
 |
 `-- tests/                                       — M9 [Omar Tarek]
     |-- test_analysis.py                          — M9 [Omar Tarek]
