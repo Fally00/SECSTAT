@@ -7,7 +7,7 @@
  
 - Define the research problem and research questions.
 - Formulate the statistical hypotheses (H1–H4).
-- Define every variable: unit, realistic range, expected direction and expected nonlinearity. M8 [Tamim] builds the simulator from these definitions.
+- Define every variable: unit, realistic range, expected direction and expected nonlinearity. M1 [Rayan] builds the simulator from these definitions.
 - Write the methodology: model equations and model selection criteria.
 - Coordinate statistical requirements with the R team.
 - Keep `RESULTS_LOG.md` up to date from M3, M1, and M9 [Omar Tarek] outputs and interpret the results for the paper.
@@ -33,20 +33,20 @@ Member 2 owns the research content. Member 1 integrates it into the project-leve
  
 ### Depends on
  
-- **M8 [Tamim]:** the dataset and ground truth, to judge whether the results make sense.
+- **M1 [Rayan]:** the dataset and ground truth, to judge whether the results make sense.
 - **M3 [Basouny]:** the prediction output and the final model choice (`model_comparison.R`).
-- **M1 [Rayan], M5 [Haneen]:** the prediction endpoint and diagnostics (`diagnostics.R`).
+- **M1 [Rayan], M5 [Haneen]:** the prediction endpoint; M8 [Tamim] owns diagnostics (`diagnostics.R`) with M1 assisting.
 - **M7 [Nabila]:** `charts.js` for the Plotly chart.
 ### Provides to
  
-- **M8 [Tamim]:** variable definitions and relationships.
+- **M1 [Rayan]:** variable definitions and relationships for the simulator.
 - **M3 [Basouny]:** hypotheses, equations, selection criteria.
 - **M1 [Rayan]:** research content for documentation and the paper.
 ### Timeline
  
 | Phase | Task |
 |---|---|
-| 1. Research design & contracts | Research question, hypotheses, variable dictionary, methodology; hand definitions to M8 [Tamim] and equations/criteria to M3 |
+| 1. Research design & contracts | Research question, hypotheses, variable dictionary, methodology; hand definitions to M1 [Rayan] and equations/criteria to M3 |
 | 2. Foundations | Predictor page layout and form using M1's design system |
 | 3. Core build | Connect the predictor to the prediction endpoint; add load level display |
 | 4. Integration | Add the packet rate versus response time chart; test with the final model |

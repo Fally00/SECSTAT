@@ -27,7 +27,7 @@ backend/
  
 ### Depends on
  
-- **M8 [Tamim ]:** the interface for calling the generator.
+- **M1 [Rayan]:** the interface for calling the generator.
 - **M5 [Haneen]:** results to store.
 - **M1 [Rayan ]:** route requirements, `validators.py` and `helpers.py`.
 ### Provides to
@@ -39,10 +39,10 @@ backend/
  
 | Phase | Task |
 |---|---|
-| 1. Research design & contracts | Agree the database schema and generator interface with M1 and M8 [Tamim] |
+| 1. Research design & contracts | Agree the database schema and generator interface with M1 [Rayan] |
 | 2. Foundations | `database.py` and dataset CRUD |
 | 3. Core build | Simulation and dataset services; store analysis results from M5 |
 | 4. Integration | Report service on real results; connect to M1's routes |
 | 5. Testing & validation | Fix data-handling bugs; check raw data is never overwritten |
 | 6. Final report & presentation | Final report exports for the paper |
- 
+

@@ -33,7 +33,7 @@ frontend/
 ### Depends on
  
 - **M1 [Rayan]:** design system, `api.js`, routes.
-- **M3 [Basouny], M5 [Haneen], M1 [Rayan]:** the result structure and the numbers (M1 wrote the descriptive, correlation, ANOVA, Tukey, and diagnostics scripts).
+- **M3 [Basouny], M5 [Haneen], M8 [Tamim]:** the result structure and the numbers from M8's descriptive, correlation, ANOVA, Tukey, and diagnostics scripts; M1 [Rayan] assists M8 with those scripts.
 - **M6 [Abdelrahman]:** the selected dataset.
 ### Provides to
  

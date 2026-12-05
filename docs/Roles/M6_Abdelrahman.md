@@ -31,7 +31,7 @@ frontend/
 ### Depends on
  
 - **M1 [Rayan]:** design system and `api.js`.
-- **M8 [Tamim]:** scenario definitions for the Simulation Lab controls.
+- **M1 [Rayan]:** scenario definitions for the Simulation Lab controls.
 - **M4 [Jomana], M1 [Rayan]:** simulation and dataset endpoints.
 - **M7 [Nabila]:** `charts.js`.
 ### Provides to
@@ -48,4 +48,4 @@ frontend/
 | 4. Integration | Dashboard; share the selected dataset with M7's pages |
 | 5. Testing & validation | Fix UI bugs; responsive checks |
 | 6. Final report & presentation | Screenshots and demo flow |
- 
+

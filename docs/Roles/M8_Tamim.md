@@ -1,55 +1,45 @@
 
-# 5. Data Engineering & QA
+# 2. Statistical Engineering — R Development
  
-**Members:** M8 [Tamim] + M9 [Omar Tarek]
+**Member:** M8 [Tamim]
  
-**Primary ownership:** The dataset everything is built on, and the verification of the whole chain.
+**Primary ownership:** Supporting statistical R development for descriptive analysis, hypothesis testing, and regression diagnostics.
  
-## M8 [Tamim] — Simulation & Data Engineering
+## M8 [Tamim] — R Developer
  
 ### Responsibilities
  
-- Build the simulator from M2's variable definitions:
-  - scenarios for normal, elevated and DDoS-like traffic;
-  - correlated predictors that respect physical limits (CPU and bandwidth cannot exceed 100%);
-  - a nonlinear `Response_Time` with noise;
-  - seeded, reproducible generation.
-- Record the true generating equation and all assumptions in `SIMULATION_MODEL.md`.
-- Generate datasets into `data/raw/` (never overwritten) and processed copies into `data/processed/`.
-- Give M1 everything needed for the data dictionary and provenance (seed, version, parameters, variable details as generated); M1 writes and maintains them.
-- Sanity-check each dataset: plausible ranges, no impossible values, believable correlations.
-- Version the simulator. Any change is announced to M1, M3 and M9 [Omar Tarek] because it changes the results.
+- Own and maintain the supporting R scripts for descriptive statistics, correlation, one-way ANOVA, Tukey HSD, and regression diagnostics (`diagnostics.R`: residuals, normality, heteroscedasticity, multicollinearity/VIF, influential points), returning JSON as defined in the API contract.
+- Develop and maintain these scripts in `r_engine/`, following the agreed API contract and returning its defined JSON structure.
+- Work with M1 [Rayan], who helps review, integrate, and validate the scripts; use fitted models supplied by M3 [Basouny] for `diagnostics.R`.
 ### Assigned files
  
 ```text
-simulation/
-├── SIMULATION_MODEL.md
-├── generate_dataset.py
-└── scenarios.json
- 
-data/
-├── raw/
-└── processed/
+r_engine/
+├── descriptive.R
+├── correlation.R
+├── anova_one_way.R
+├── posthoc.R
+└── diagnostics.R
 ```
  
 ### Depends on
  
-- **M2 [Remas ]:** variable definitions and expected relationships.
-- **M1 [Rayan], M9 [Omar Tarek]:** feedback on whether the data can be modeled well.
-- **M4 [Jomana]:** how the generator is called from the backend.
+- **M1 [Rayan]:** datasets and the simulation model; help reviewing and integrating the R scripts.
+- **M3 [Basouny]:** fitted models for regression diagnostics and agreed model output structure.
+- **M5 [Haneen]:** the R input and output contract for analysis integration.
 ### Provides to
  
-- **M1 [Rayan], M3 [Basouny], M4 [Jomana]:** datasets and the ground-truth equation.
-- **M6 [Abdelrahman]:** scenario definitions for the Simulation Lab.
-- **M9 [Omar Tarek]:** seeds and expected properties for reproducibility and validation tests.
-- **M1 [Rayan]:** seed, version and parameters of each dataset for the data dictionary and provenance.
+- **M1 [Rayan], M5 [Haneen], M7 [Nabila]:** supporting R scripts and their results.
+- **M3 [Basouny]:** regression diagnostics results and feedback on model assumptions.
+- **M9 [Omar Tarek]:** R output and diagnostics for ground-truth validation.
 ### Timeline
  
 | Phase | Task |
 |---|---|
-| 1. Research design & contracts | Turn M2's definitions into a simulation design; agree the generator interface with M4 |
-| 2. Foundations | Simulator v1 and first dataset with notes for M1's data dictionary; deliver to M1 and M3 early |
-| 3. Core build | Scenarios, nonlinearity and noise; sanity checks; hand seed, version and parameters to M1 for provenance |
-| 4. Integration | Final datasets; tune parameters with M1 and M9 [Omar Tarek]'s feedback |
-| 5. Testing & validation | Support M9 [Omar Tarek]'s ground-truth validation and reproducibility tests |
-| 6. Final report & presentation | Write up the simulation method for the paper |
+| 1. Research design & contracts | Agree the R input/output structure and statistical requirements with M1, M2, and M3 |
+| 2. Foundations | Build descriptive and correlation scripts and align their JSON with the API contract |
+| 3. Core build | Implement one-way ANOVA, Tukey HSD, and regression diagnostics |
+| 4. Integration | Integrate and validate the supporting R scripts with M1 and M5 |
+| 5. Testing & validation | Resolve diagnostics and output issues with M1, M3, and M9 [Omar Tarek] |
+| 6. Final report & presentation | Provide reproducible statistical results for the final report |

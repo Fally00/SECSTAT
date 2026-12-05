@@ -21,7 +21,7 @@ backend/
  
 ### Depends on
  
-- **M3 [Basouny], M1 [Rayan], M9 [Omar Tarek]:** R scripts and their JSON output (M1 wrote the descriptive, correlation, ANOVA, Tukey, and diagnostics scripts; M3 wrote regression, model comparison, and prediction; M9 wrote validation tests).
+- **M3 [Basouny], M8 [Tamim], M9 [Omar Tarek]:** R scripts and their JSON output (M8 owns the descriptive, correlation, ANOVA, Tukey, and diagnostics scripts with M1 [Rayan] assisting; M3 owns regression, model comparison, and prediction; M9 owns validation tests).
 - **M4 [Jomana]:** datasets to analyze.
 - **M1 [Rayan]:** API contract, routes, `validators.py` and `helpers.py`.
 ### Provides to
