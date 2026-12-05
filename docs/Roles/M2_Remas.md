@@ -15,7 +15,7 @@
 ### Assigned files
  
 ```text
-research/
+docs/research/
 ├── RESEARCH_PROPOSAL.md
 ├── HYPOTHESES.md
 ├── VARIABLE_DICTIONARY.md

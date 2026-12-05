@@ -25,8 +25,7 @@
  
 ```text
 README.md
-ROLES.md
-CONTRIBUTING.md
+Roles.md
  
 docs/
 ├── ARCHITECTURE.md
