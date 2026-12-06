@@ -1,1 +1,313 @@
-<!-- Simulation Lab page for configuring parameters and generating seeded synthetic traffic datasets. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MODERN REGRESSION</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+</head>
+<body class="app">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">
+        <span class="brand-name">MODERN<br>REGRESSION</span>
+        <span class="brand-tagline">MODEL. UNDERSTAND. PREDICT.</span>
+      </a>
+
+      <nav class="navigation">
+        <p class="navigation-heading">WORKSPACE</p>
+
+        <ul class="navigation-list">
+          <li class="navigation-item">
+            <a class="navigation-link" href="index.html">Dashboard</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="predictor.html">
+              Impact predictor
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link navigation-link-active" href="simulation.html">
+              Simulation lab
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="datasets.html">Datasets</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="regression.html">
+              Regression lab
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="traffic-levels.html">
+              Traffic levels
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="diagnostics.html">Diagnostics</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="model-comparison.html">
+              Model comparison
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="reports.html">Reports</a>
+          </li>
+        </ul>
+      </nav>
+
+      <footer class="sidebar-footer">
+        <div class="project-card">
+          <p class="project-label">ACADEMIC PROJECT</p>
+          <p class="project-title">DDoS impact prediction</p>
+          <p class="project-description">Sample data · Not live traffic</p>
+        </div>
+
+        <p class="sidebar-copyright">Modern Regression / 2026</p>
+      </footer>
+    </aside>
+
+    <main class="workspace">
+      <header class="workspace-header">
+        <p class="workspace-breadcrumb">
+          PROJECT WORKSPACE / RESPONSE-TIME ANALYSIS
+        </p>
+
+        <div class="workspace-account">
+          <span class="environment-badge">
+            <span class="environment-indicator" aria-hidden="true">●</span>
+            Sample environment
+          </span>
+
+          <button class="account-button" id="account-button" type="button">
+            MR / Researcher
+          </button>
+        </div>
+      </header>
+
+      <section class="page-heading">
+        <h1 class="page-title" id="page-title">Simulation lab</h1>
+        <p class="page-description">
+          Generate repeatable traffic scenarios. Build on reliable data.
+        </p>
+      </section>
+
+      <div class="simulation-layout">
+        <section class="card generator-panel">
+          <header class="card-header">
+            <p class="section-eyebrow">02 / BUILD YOUR DATASET</p>
+            <h2 class="card-title" id="generator-title">Traffic generator</h2>
+            <p class="card-description">
+              Reproducible inputs. Comparable results.
+            </p>
+          </header>
+
+          <form class="generator-form" id="generator-form">
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label" for="sample-count">
+                  Sample count
+                </label>
+                <input class="form-input" id="sample-count" name="sampleCount" type="number" min="1" step="1" value="1000" required>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="random-seed">
+                  Random seed
+                </label>
+                <input class="form-input" id="random-seed" name="randomSeed" type="number" step="1" value="42" required>
+              </div>
+            </div>
+
+            <fieldset class="traffic-ranges">
+              <legend class="form-legend">TRAFFIC RANGES</legend>
+
+              <div class="form-field">
+                <label class="form-label" for="packet-rate-range">
+                  Packet rate (packets/s)
+                </label>
+                <input class="form-input" id="packet-rate-range" name="packetRateRange" type="text" value="500 — 10,000" required>
+                <p class="form-help" id="packet-rate-help">
+                  Uniform distribution
+                </p>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="bandwidth-range">
+                  Bandwidth (%)
+                </label>
+                <input class="form-input" id="bandwidth-range" name="bandwidthRange" type="text" value="10 — 100" required>
+                <p class="form-help" id="bandwidth-help">
+                  Available link utilization
+                </p>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="connections-range">
+                  Active connections
+                </label>
+                <input class="form-input" id="connections-range" name="connectionsRange" type="text" value="100 — 2,500" required>
+                <p class="form-help" id="connections-help">
+                  Concurrent connections
+                </p>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="cpu-range">
+                  CPU usage (%)
+                </label>
+                <input class="form-input" id="cpu-range" name="cpuRange" type="text" value="10 — 95" required>
+                <p class="form-help" id="cpu-help">Server utilization</p>
+              </div>
+            </fieldset>
+
+            <button class="button button-primary button-full-width" id="generate-dataset-button" type="button">
+              Generate dataset <span aria-hidden="true">→</span>
+            </button>
+
+            <p class="form-output-note">
+              Output: <span id="output-dataset-name">sim_seed42</span><br>
+              Response_Time is generated in milliseconds.
+            </p>
+          </form>
+        </section>
+
+        <div class="results-panel">
+          <section class="summary-grid">
+            <article class="card summary-card">
+              <h2 class="summary-label">Dataset</h2>
+              <p class="summary-value summary-value-accent" id="dataset-name">
+                sim_seed42
+              </p>
+              <p class="summary-description" id="dataset-status">
+                Generated successfully
+              </p>
+            </article>
+
+            <article class="card summary-card">
+              <h2 class="summary-label">Samples</h2>
+              <p class="summary-value" id="dataset-sample-count">1,000</p>
+              <p class="summary-description">5 numeric variables</p>
+            </article>
+
+            <article class="card summary-card">
+              <h2 class="summary-label">Random seed</h2>
+              <p class="summary-value" id="dataset-random-seed">42</p>
+              <p class="summary-description">Repeatable scenario</p>
+            </article>
+          </section>
+
+          <section class="card preview-card">
+            <header class="card-header">
+              <h2 class="card-title" id="preview-title">
+                A first look at your scenario
+              </h2>
+              <p class="card-description" id="preview-description">
+                First 4 generated observations · sim_seed42
+              </p>
+            </header>
+
+            <div class="table-container">
+              <table class="data-table">
+                <thead class="data-table-head">
+                  <tr class="data-table-row">
+                    <th class="data-table-heading" scope="col">Packet rate</th>
+                    <th class="data-table-heading" scope="col">BW %</th>
+                    <th class="data-table-heading" scope="col">Connections</th>
+                    <th class="data-table-heading" scope="col">CPU %</th>
+                    <th class="data-table-heading" scope="col">Response</th>
+                  </tr>
+                </thead>
+
+                <tbody class="data-table-body" id="preview-table-body">
+                  <tr class="data-table-row">
+                    <td class="data-table-cell">1,250</td>
+                    <td class="data-table-cell">28%</td>
+                    <td class="data-table-cell">410</td>
+                    <td class="data-table-cell">24%</td>
+                    <td class="data-table-cell">74.8 ms</td>
+                  </tr>
+                  <tr class="data-table-row">
+                    <td class="data-table-cell">3,100</td>
+                    <td class="data-table-cell">45%</td>
+                    <td class="data-table-cell">870</td>
+                    <td class="data-table-cell">46%</td>
+                    <td class="data-table-cell">128.6 ms</td>
+                  </tr>
+                  <tr class="data-table-row">
+                    <td class="data-table-cell">5,000</td>
+                    <td class="data-table-cell">70%</td>
+                    <td class="data-table-cell">1,200</td>
+                    <td class="data-table-cell">65%</td>
+                    <td class="data-table-cell">240.5 ms</td>
+                  </tr>
+                  <tr class="data-table-row">
+                    <td class="data-table-cell">8,200</td>
+                    <td class="data-table-cell">88%</td>
+                    <td class="data-table-cell">2,100</td>
+                    <td class="data-table-cell">89%</td>
+                    <td class="data-table-cell">416.2 ms</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card history-card">
+            <header class="card-header">
+              <h2 class="card-title" id="history-title">
+                Recent simulation runs
+              </h2>
+            </header>
+
+            <div class="table-container">
+              <table class="data-table">
+                <thead class="data-table-head">
+                  <tr class="data-table-row">
+                    <th class="data-table-heading" scope="col">Dataset</th>
+                    <th class="data-table-heading" scope="col">Rows</th>
+                    <th class="data-table-heading" scope="col">Seed</th>
+                    <th class="data-table-heading" scope="col">Status</th>
+                  </tr>
+                </thead>
+
+                <tbody class="data-table-body" id="history-table-body">
+                  <tr class="data-table-row">
+                    <td class="data-table-cell">sim_seed42</td>
+                    <td class="data-table-cell">1,000</td>
+                    <td class="data-table-cell">42</td>
+                    <td class="data-table-cell">Ready</td>
+                  </tr>
+                  <tr class="data-table-row">
+                    <td class="data-table-cell">sim_seed21</td>
+                    <td class="data-table-cell">1,000</td>
+                    <td class="data-table-cell">21</td>
+                    <td class="data-table-cell">Ready</td>
+                  </tr>
+                  <tr class="data-table-row">
+                    <td class="data-table-cell">sim_seed07</td>
+                    <td class="data-table-cell">1,000</td>
+                    <td class="data-table-cell">7</td>
+                    <td class="data-table-cell">Ready</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <aside class="callout callout-mint">
+              <h3 class="callout-title">Same seed. Same scenario.</h3>
+              <p class="callout-description">
+                Keep the seed unchanged to compare model results fairly.
+              </p>
+            </aside>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
