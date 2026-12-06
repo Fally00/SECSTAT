@@ -1,1 +1,315 @@
-<!-- Dataset Explorer page for uploading, inspecting, and preparing synthetic or uploaded traffic datasets. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MODERN REGRESSION</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+</head>
+<body class="app">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">
+        <span class="brand-name">MODERN<br>REGRESSION</span>
+        <span class="brand-tagline">MODEL. UNDERSTAND. PREDICT.</span>
+      </a>
+
+      <nav class="navigation">
+        <p class="navigation-heading">WORKSPACE</p>
+
+        <ul class="navigation-list">
+          <li class="navigation-item">
+            <a class="navigation-link" href="index.html">Dashboard</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="predictor.html">
+              Impact predictor
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="simulation.html">
+              Simulation lab
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link navigation-link-active" href="datasets.html">
+              Datasets
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="regression.html">
+              Regression lab
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="traffic-levels.html">
+              Traffic levels
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="diagnostics.html">Diagnostics</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="model-comparison.html">
+              Model comparison
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="reports.html">Reports</a>
+          </li>
+        </ul>
+      </nav>
+
+      <footer class="sidebar-footer">
+        <div class="project-card">
+          <p class="project-label">ACADEMIC PROJECT</p>
+          <p class="project-title">DDoS impact prediction</p>
+          <p class="project-description">Sample data · Not live traffic</p>
+        </div>
+
+        <p class="sidebar-copyright">Modern Regression / 2026</p>
+      </footer>
+    </aside>
+
+    <main class="workspace">
+      <header class="workspace-header">
+        <p class="workspace-breadcrumb">
+          PROJECT WORKSPACE / RESPONSE-TIME ANALYSIS
+        </p>
+
+        <div class="workspace-account">
+          <span class="environment-badge">
+            <span class="environment-indicator" aria-hidden="true">●</span>
+            Sample environment
+          </span>
+
+          <button class="account-button" id="account-button">
+            MR / Researcher
+          </button>
+        </div>
+      </header>
+
+      <section class="page-heading">
+        <div class="page-heading-content">
+          <h1 class="page-title" id="page-title">Datasets</h1>
+          <p class="page-description">
+            One source of truth for your experiments.
+          </p>
+        </div>
+
+        <button class="button button-primary" id="import-csv-button">
+          <span aria-hidden="true">↑</span> Import CSV
+        </button>
+      </section>
+
+      <div class="datasets-layout">
+        <section class="summary-grid">
+          <article class="card summary-card">
+            <h2 class="summary-label">Datasets</h2>
+            <p class="summary-value" id="summary-dataset-count">3</p>
+            <p class="summary-description">All ready for analysis</p>
+          </article>
+
+          <article class="card summary-card">
+            <h2 class="summary-label">Rows in latest</h2>
+            <p class="summary-value" id="summary-latest-rows">1,000</p>
+            <p class="summary-description" id="summary-latest-name">
+              sim_seed42
+            </p>
+          </article>
+
+          <article class="card summary-card">
+            <h2 class="summary-label">Variables</h2>
+            <p class="summary-value" id="summary-variable-count">5</p>
+            <p class="summary-description">4 predictors + 1 target</p>
+          </article>
+
+          <article class="card summary-card">
+            <h2 class="summary-label">Data quality</h2>
+            <p class="summary-value summary-value-accent" id="summary-data-quality">
+              Complete
+            </p>
+            <p class="summary-description" id="summary-quality-detail">
+              No missing values
+            </p>
+          </article>
+        </section>
+
+        <section class="card library-card">
+          <header class="card-header card-header-split">
+            <h2 class="card-title" id="library-title">Dataset library</h2>
+            <p class="card-description" id="library-summary">
+              3 datasets / 3,000 total observations
+            </p>
+          </header>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead class="data-table-head">
+                <tr class="data-table-row">
+                  <th class="data-table-heading" scope="col">Dataset</th>
+                  <th class="data-table-heading" scope="col">Source</th>
+                  <th class="data-table-heading" scope="col">Rows</th>
+                  <th class="data-table-heading" scope="col">Seed</th>
+                  <th class="data-table-heading" scope="col">Status</th>
+                </tr>
+              </thead>
+
+              <tbody class="data-table-body" id="library-table-body">
+                <tr class="data-table-row data-table-row-selected">
+                  <td class="data-table-cell">sim_seed42</td>
+                  <td class="data-table-cell">Simulation lab</td>
+                  <td class="data-table-cell">1,000</td>
+                  <td class="data-table-cell">42</td>
+                  <td class="data-table-cell">
+                    <span class="status-indicator" aria-hidden="true">●</span>
+                    Selected
+                  </td>
+                </tr>
+                <tr class="data-table-row">
+                  <td class="data-table-cell">sim_seed21</td>
+                  <td class="data-table-cell">Simulation lab</td>
+                  <td class="data-table-cell">1,000</td>
+                  <td class="data-table-cell">21</td>
+                  <td class="data-table-cell">Ready</td>
+                </tr>
+                <tr class="data-table-row">
+                  <td class="data-table-cell">sim_seed07</td>
+                  <td class="data-table-cell">Simulation lab</td>
+                  <td class="data-table-cell">1,000</td>
+                  <td class="data-table-cell">7</td>
+                  <td class="data-table-cell">Ready</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="card-note">
+            Selected dataset is used across regression, diagnostics and comparison.
+          </p>
+        </section>
+
+        <div class="datasets-detail-grid">
+          <section class="card schema-card">
+            <header class="card-header">
+              <h2 class="card-title" id="schema-title">Know your variables</h2>
+              <p class="card-description" id="schema-description">
+                sim_seed42 · 5 numeric variables
+              </p>
+            </header>
+
+            <div class="table-container">
+              <table class="data-table">
+                <thead class="data-table-head">
+                  <tr class="data-table-row">
+                    <th class="data-table-heading" scope="col">Column</th>
+                    <th class="data-table-heading" scope="col">Type</th>
+                    <th class="data-table-heading" scope="col">Role</th>
+                  </tr>
+                </thead>
+
+                <tbody class="data-table-body" id="schema-table-body">
+                  <tr class="data-table-row">
+                    <td class="data-table-cell">Packet_Rate</td>
+                    <td class="data-table-cell">Integer</td>
+                    <td class="data-table-cell">Predictor</td>
+                  </tr>
+                  <tr class="data-table-row">
+                    <td class="data-table-cell">Bandwidth</td>
+                    <td class="data-table-cell">Decimal</td>
+                    <td class="data-table-cell">Predictor</td>
+                  </tr>
+                  <tr class="data-table-row">
+                    <td class="data-table-cell">Active_Connections</td>
+                    <td class="data-table-cell">Integer</td>
+                    <td class="data-table-cell">Predictor</td>
+                  </tr>
+                  <tr class="data-table-row">
+                    <td class="data-table-cell">CPU_Usage</td>
+                    <td class="data-table-cell">Decimal</td>
+                    <td class="data-table-cell">Predictor</td>
+                  </tr>
+                  <tr class="data-table-row">
+                    <td class="data-table-cell">Response_Time</td>
+                    <td class="data-table-cell">Decimal</td>
+                    <td class="data-table-cell">Target</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p class="card-note card-note-accent">
+              Target unit: milliseconds (ms)
+            </p>
+          </section>
+
+          <section class="card preview-card">
+            <header class="card-header">
+              <h2 class="card-title" id="preview-title">Inside the dataset</h2>
+              <p class="card-description" id="preview-description">
+                Response time in milliseconds · first 4 rows
+              </p>
+            </header>
+
+            <div class="table-container">
+              <table class="data-table">
+                <thead class="data-table-head">
+                  <tr class="data-table-row">
+                    <th class="data-table-heading" scope="col">Packet rate</th>
+                    <th class="data-table-heading" scope="col">BW %</th>
+                    <th class="data-table-heading" scope="col">Connections</th>
+                    <th class="data-table-heading" scope="col">CPU %</th>
+                    <th class="data-table-heading" scope="col">Response</th>
+                  </tr>
+                </thead>
+
+                <tbody class="data-table-body" id="preview-table-body">
+                  <tr class="data-table-row">
+                    <td class="data-table-cell">1,250</td>
+                    <td class="data-table-cell">28</td>
+                    <td class="data-table-cell">410</td>
+                    <td class="data-table-cell">24</td>
+                    <td class="data-table-cell">74.8</td>
+                  </tr>
+                  <tr class="data-table-row">
+                    <td class="data-table-cell">3,100</td>
+                    <td class="data-table-cell">45</td>
+                    <td class="data-table-cell">870</td>
+                    <td class="data-table-cell">46</td>
+                    <td class="data-table-cell">128.6</td>
+                  </tr>
+                  <tr class="data-table-row">
+                    <td class="data-table-cell">5,000</td>
+                    <td class="data-table-cell">70</td>
+                    <td class="data-table-cell">1,200</td>
+                    <td class="data-table-cell">65</td>
+                    <td class="data-table-cell">240.5</td>
+                  </tr>
+                  <tr class="data-table-row">
+                    <td class="data-table-cell">8,200</td>
+                    <td class="data-table-cell">88</td>
+                    <td class="data-table-cell">2,100</td>
+                    <td class="data-table-cell">89</td>
+                    <td class="data-table-cell">416.2</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <footer class="card-footer">
+              <p class="card-note" id="preview-row-count">
+                Showing 4 of 1,000 rows
+              </p>
+              <p class="card-note card-note-accent" id="preview-quality-note">
+                No missing values <span aria-hidden="true">✓</span>
+              </p>
+            </footer>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
