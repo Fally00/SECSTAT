@@ -1,0 +1,119 @@
+{
+  "available_scenario_pool_sizes": {
+    "DDoS-like": 37823,
+    "Elevated": 17999,
+    "Normal": 43215
+  },
+  "benign_load_threshold": 0.6181413991479168,
+  "benign_load_threshold_quantile": 0.7058823529411765,
+  "excluded_sources": [
+    {
+      "dataset": "CIC-DDoS2019",
+      "path": "data/raw/CIC-DDoS2019/cicddos2019_dataset.csv",
+      "reason": "The repository copy has per-flow packet and byte features and attack labels, but no flow identifier or timestamp and no compatible active-connection count. It is not merged into the record-level SDN observations."
+    },
+    {
+      "dataset": "CIC-IDS2017",
+      "path": "data/raw/CIC-IDS2017/CICIDS2017.csv",
+      "reason": "The repository copy has per-flow traffic features and multiple attack labels, but no flow identifier or timestamp and no compatible active-connection count. Its labels also include non-DDoS attacks. It is not merged into the record-level SDN observations."
+    }
+  ],
+  "feature_ranges": {
+    "Active_Connections": {
+      "max": 17,
+      "min": 2
+    },
+    "Bandwidth": {
+      "max": 5.071718061674009,
+      "min": 0.0
+    },
+    "CPU_Usage": {
+      "max": 82.22178092728566,
+      "min": 9.0622546838871
+    },
+    "Packet_Rate": {
+      "max": 629.0,
+      "min": 0.0
+    },
+    "Response_Time": {
+      "max": 870.3476864706024,
+      "min": 37.74956462685101
+    }
+  },
+  "generated_at_utc": "2026-12-07T18:17:31Z",
+  "generator_version": "1.0.0",
+  "master_rows": 5000,
+  "master_scenario_counts": {
+    "DDoS-like": 750,
+    "Elevated": 1250,
+    "Normal": 3000
+  },
+  "normalization_scales": {
+    "Active_Connections": 14.0,
+    "Bandwidth": 3.980780406132651,
+    "Packet_Rate": 600.0
+  },
+  "outputs": {
+    "master": "data\\processed\\MasterDataset.CSV",
+    "master_provenance": "data\\processed\\MasterDataset.provenance.csv",
+    "test_directory": "data\\test_split",
+    "test_provenance": "data\\test_split\\TestSplits.provenance.csv"
+  },
+  "python_version": "3.14.4",
+  "requested_scenario_counts": {
+    "DDoS-like": 750,
+    "Elevated": 1250,
+    "Normal": 3000
+  },
+  "seed": 42,
+  "source_audit": {
+    "exact_duplicate_rows_removed": 5091,
+    "file": "data\\raw\\dataset_sdn.csv\\dataset_sdn.csv",
+    "invalid_duration_or_counters": 25,
+    "invalid_row_width": 0,
+    "missing_required_value": 0,
+    "negative_packet_rate": 188,
+    "nonfinite_required_value": 0,
+    "optional_missing_cells": 1012,
+    "outside_configured_ranges": 4,
+    "retained_observations": 99037,
+    "rows_read": 104345,
+    "unknown_label": 0
+  },
+  "target_rows": 5000,
+  "test_split_total_rows": 100,
+  "test_splits": {
+    "D01.CSV": {
+      "rows": 25,
+      "scenario_counts": {
+        "DDoS-like": 4,
+        "Elevated": 6,
+        "Normal": 15
+      }
+    },
+    "D02.CSV": {
+      "rows": 25,
+      "scenario_counts": {
+        "DDoS-like": 4,
+        "Elevated": 6,
+        "Normal": 15
+      }
+    },
+    "D03.CSV": {
+      "rows": 25,
+      "scenario_counts": {
+        "DDoS-like": 4,
+        "Elevated": 6,
+        "Normal": 15
+      }
+    },
+    "D04.CSV": {
+      "rows": 25,
+      "scenario_counts": {
+        "DDoS-like": 4,
+        "Elevated": 6,
+        "Normal": 15
+      }
+    }
+  }
+}

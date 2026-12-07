@@ -25,7 +25,7 @@ The study uses these variables:
 
 The planned workflow is to generate synthetic observations for normal, elevated, and DDoS-like traffic; summarize and inspect the data; fit multiple linear and polynomial regression models; check model assumptions and compare candidate models; and predict response time with prediction intervals. Descriptive statistics, correlation, one-way ANOVA, and Tukey HSD support the analysis.
 
-The hypotheses, variable definitions, and methods are documented in [docs/research/HYPOTHESES.md](docs/research/HYPOTHESES.md), [docs/research/METHODOLOGY.md](docs/research/METHODOLOGY.md), and [docs/API_CONTRACT.md](docs/API_CONTRACT.md). The simulator is intended to be seeded and its generating assumptions documented so results can be reproduced and compared with the known generating relationship.
+The research question and objectives are documented in [docs/research/RESEARCH_PROPOSAL.md](docs/research/RESEARCH_PROPOSAL.md), variable definitions in [docs/research/VARIABLE_DICTIONARY.md](docs/research/VARIABLE_DICTIONARY.md), and methods in [docs/research/METHODOLOGY.md](docs/research/METHODOLOGY.md). Application interfaces are described in [docs/API_CONTRACT.md](docs/API_CONTRACT.md). The simulator is intended to be seeded and its generating assumptions documented so results can be reproduced and compared with the known generating relationship.
 
 ## Current project status
 
