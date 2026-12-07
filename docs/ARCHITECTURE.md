@@ -63,7 +63,7 @@ SECSTAT/
 |       `-- VARIABLE_DICTIONARY.md                — M2 [Remas]
 |
 |-- frontend/                                    -- HTML, CSS and JavaScript UI
-|   |-- index.html                               — M6 [Abdelrahman]
+|   |-- index.html                               — M1 [Rayan]
 |   |
 |   |-- assets/
 |   |   |-- icons/
@@ -71,14 +71,14 @@ SECSTAT/
 |   |       `-- SECSTAT Logo.jpg                 — M7 [Nabila]
 |   |
 |   |-- css/
-|   |   |-- layout.css                            — M7 [Nabila]
-|   |   |-- pages.css                             — M7 [Nabila]
-|   |   `-- style.css                             — M7 [Nabila]
+|   |   |-- layout.css                            — M7 [Nabila] & M1 [Rayan]
+|   |   |-- pages.css                             — M7 [Nabila] & M1 [Rayan]
+|   |   `-- style.css                             — M7 [Nabila] & M1 [Rayan]
 |   |
 |   |-- js/
 |   |   |-- analysis.js                           — M7 [Nabila]
-|   |   |-- api.js                                — M6 [Abdelrahman]
-|   |   |-- app.js                                — M6 [Abdelrahman]
+|   |   |-- api.js                                — M6 [Abdelrahman] & M1 [Rayan]
+|   |   |-- app.js                                — M6 [Abdelrahman] & M1 [Rayan]
 |   |   |-- charts.js                             — M7 [Nabila]
 |   |   |-- dashboard.js                          — M6 [Abdelrahman]
 |   |   |-- datasets.js                           — M6 [Abdelrahman]

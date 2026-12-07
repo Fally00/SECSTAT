@@ -1,1 +1,247 @@
 <!-- Main landing page and Dashboard view of the SECSTAT web application, displaying overview metrics and navigation. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MODERN REGRESSION — Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+</head>
+<body class="app">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="assets/images/banner.svg" alt="SECSTAT — Security Analytics & Telemetry" width="220" height="71">
+      </a>
+
+      <nav class="navigation">
+        <p class="navigation-heading">WORKSPACE</p>
+
+        <ul class="navigation-list">
+          <li class="navigation-item">
+            <a class="navigation-link navigation-link-active" href="index.html">
+              Dashboard
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="pages/predictor.html">
+              Impact predictor
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="pages/simulation.html">
+              Simulation lab
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="pages/datasets.html">
+              Datasets
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="pages/regression.html">
+              Regression lab
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="pages/traffic_levels.html">
+              Traffic levels
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="pages/diagnostics.html">
+              Diagnostics
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="pages/model_comparison.html">
+              Model comparison
+            </a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="pages/reports.html">Reports</a>
+          </li>
+        </ul>
+      </nav>
+
+      <footer class="sidebar-footer">
+        <div class="project-card">
+          <p class="project-label">ACADEMIC PROJECT</p>
+          <p class="project-title">DDoS impact prediction</p>
+          <p class="project-description">Sample data · Not live traffic</p>
+        </div>
+
+        <p class="sidebar-copyright">Modern Regression / 2026</p>
+      </footer>
+    </aside>
+
+    <main class="workspace">
+      <header class="workspace-header">
+        <p class="workspace-breadcrumb">
+          PROJECT WORKSPACE / RESPONSE-TIME ANALYSIS
+        </p>
+
+        <div class="workspace-account">
+          <span class="environment-badge">
+            <span class="environment-indicator" aria-hidden="true">●</span>
+            Sample environment
+          </span>
+
+          <button class="account-button" id="account-button">
+            MR / Researcher
+          </button>
+        </div>
+      </header>
+
+      <section class="page-heading">
+        <div class="page-heading-content">
+          <h1 class="page-title" id="page-title">Dashboard</h1>
+          <p class="page-description">
+            A clearer view of your data. A better model of what comes next.
+          </p>
+        </div>
+
+        <a class="button button-primary" id="open-predictor-button" href="pages/predictor.html">
+          Open predictor <span aria-hidden="true">↗</span>
+        </a>
+      </section>
+
+      <div class="dashboard-layout">
+        <section class="summary-grid">
+          <article class="card summary-card">
+            <h2 class="summary-label">Datasets</h2>
+            <p class="summary-value" id="summary-dataset-count">0</p>
+            <p class="summary-description" id="summary-dataset-detail">No dataset used yet</p>
+          </article>
+
+          <article class="card summary-card">
+            <h2 class="summary-label">Observations</h2>
+            <p class="summary-value" id="summary-observation-count">0</p>
+            <p class="summary-description" id="summary-latest-dataset">
+              No dataset selected
+            </p>
+          </article>
+
+          <article class="card summary-card">
+            <h2 class="summary-label">Adjusted R²</h2>
+            <p class="summary-value summary-value-accent" id="summary-adjusted-r2">0</p>
+            <p class="summary-description" id="summary-model-detail">
+              No regression run yet
+            </p>
+          </article>
+
+          <article class="card summary-card">
+            <h2 class="summary-label">CV RMSE</h2>
+            <p class="summary-value" id="summary-cv-rmse">0 ms</p>
+            <p class="summary-description" id="summary-rmse-comparison">
+              No comparison available
+            </p>
+          </article>
+        </section>
+
+        <div class="dashboard-main-grid">
+          <section class="card chart-card">
+            <header class="card-header card-header-split">
+              <div class="card-header-content">
+                <h2 class="card-title" id="traffic-chart-title">
+                  The shape of your traffic
+                </h2>
+                <p class="card-description" id="traffic-chart-description">
+                  Run a regression to see dataset results here
+                </p>
+              </div>
+
+              <span class="badge badge-accent" id="traffic-chart-badge">No analysis yet</span>
+            </header>
+
+            <div class="chart-container" id="traffic-shape-chart" aria-label="Dataset and regression results chart">No regression results yet</div>
+
+            <div class="chart-legend" id="traffic-chart-legend" aria-label="Chart legend" hidden>
+              <span class="legend-item">
+                <span class="legend-marker legend-marker-dot" aria-hidden="true">●</span>
+                Observed data
+              </span>
+              <span class="legend-item">
+                <span class="legend-marker legend-marker-dashed" aria-hidden="true">--</span>
+                Linear baseline
+              </span>
+              <span class="legend-item legend-item-accent">
+                Polynomial fit
+              </span>
+            </div>
+
+            <div class="callout callout-accent">
+              <p class="callout-title" id="traffic-callout-title">LATEST REGRESSION RUN</p>
+              <p class="callout-description">
+                Dashboard results update when an analysis is completed in Regression Lab.
+              </p>
+            </div>
+          </section>
+
+          <div class="dashboard-side-column">
+            <section class="card card-featured selected-model-card">
+              <p class="selected-model-label">SELECTED MODEL</p>
+              <h2 class="selected-model-title" id="selected-model-name">No model yet</h2>
+              <p class="selected-model-meta" id="selected-model-meta">
+                Complete a regression in Regression Lab
+              </p>
+
+              <dl class="selected-model-metrics">
+                <div class="selected-model-metric">
+                  <dt class="selected-model-metric-label">Adj. R²</dt>
+                  <dd class="selected-model-metric-value" id="selected-model-r2">0</dd>
+                </div>
+
+                <div class="selected-model-metric">
+                  <dt class="selected-model-metric-label">RMSE</dt>
+                  <dd class="selected-model-metric-value" id="selected-model-rmse">0 ms</dd>
+                </div>
+              </dl>
+            </section>
+
+            <section class="card comparison-summary-card">
+              <header class="card-header">
+                <h2 class="card-title">Better by the numbers</h2>
+              </header>
+
+              <dl class="metric-comparison-list">
+                <div class="metric-comparison-row">
+                  <dt class="metric-comparison-label">Linear</dt>
+                  <dd class="metric-comparison-value" id="linear-cv-rmse">
+                    0 ms
+                  </dd>
+                </div>
+
+                <div class="metric-comparison-row metric-comparison-row-accent">
+                  <dt class="metric-comparison-label">Polynomial</dt>
+                  <dd class="metric-comparison-value" id="polynomial-cv-rmse">
+                    0 ms
+                  </dd>
+                </div>
+              </dl>
+
+              <p class="card-note">Cross-validated error · lower is better</p>
+            </section>
+
+            <section class="card scenario-cta-card">
+              <header class="card-header">
+                <h2 class="card-title">What happens at 5,000 packets/s?</h2>
+                <p class="card-description">
+                  Test traffic conditions and explore the predicted impact on your server.
+                </p>
+              </header>
+
+              <a class="button button-primary" id="explore-scenario-button" href="pages/predictor.html">
+                Explore a scenario <span aria-hidden="true">→</span>
+              </a>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="js/dashboard.js" defer></script>
+</body>
+</html>
