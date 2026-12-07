@@ -1,43 +1,36 @@
 # Data Dictionary
 
-## Scope and status
+## Master dataset
 
-This document defines the planned dataset schema used by SECSTAT's research workflow and dataset API. It records the meaning, expected representation, and analytical role of each field; it does not describe observed values in a populated dataset.
+`data/processed/MasterDataset.CSV` contains 5,000 rows and the six columns below. Each row is one SDN controller flow-stat record from the repository's `dataset_sdn.csv` source. The file deliberately contains no source IDs, addresses, ports, timestamps, or attack labels as predictors. Row-level source traceability is in `MasterDataset.provenance.csv`.
 
-The current file at `data/raw/Data.CSV` is empty (0 bytes), so there are no records or headers to validate. The simulator and analysis pipeline are planned but not implemented. Treat the definitions below as the project contract, subject to the open decisions listed at the end.
-
-## Dataset fields
-
-| Field | Expected type | Unit / representation | Role | Definition and use |
+| Column | Type | Unit | Status | Definition |
 |---|---|---|---|---|
-| `Packet_Rate` | Numeric | Packets per second (packets/s) | Predictor | Rate of packets arriving at the simulated server. The primary traffic-load predictor and the basis for deriving `Traffic_Level`. |
-| `Bandwidth` | Numeric | Percent (%) | Predictor | Simulated bandwidth utilization. Values are expected as numeric percentages, not fractions from 0 to 1. |
-| `Active_Connections` | Numeric | Connections (count) | Predictor | Number of active client connections represented in an observation. |
-| `CPU_Usage` | Numeric | Percent (%) | Predictor | Simulated server CPU utilization. Values are expected as numeric percentages, not fractions from 0 to 1. |
-| `Response_Time` | Numeric | Milliseconds (ms) | Outcome | Simulated server response time. This is the response for regression and prediction analyses. |
-| `Traffic_Level` | Categorical | `Normal`, `Elevated`, or `DDoS-like` (proposed labels) | Supporting group | Traffic category derived from `Packet_Rate` ranges for one-way ANOVA and group summaries. It is not an independent measured variable. |
+| `Packet_Rate` | Numeric | Packets/second | Measured source feature | The SDN record's `pktrate` field. Negative and non-finite rates are rejected as invalid. |
+| `Bandwidth` | Numeric | Megabits/second (Mbps) | Derived from source measurements | `bytecount` converted from bytes over `dur + dur_nsec / 1,000,000,000` seconds: `bytecount × 8 / duration_seconds / 1,000,000`. This is flow-record throughput, not a percentage of link capacity. |
+| `Active_Connections` | Integer | Flow count | Measured proxy | The source `flows` count, interpreted as the number of active flows reported for the observation. It is a flow-count proxy, not a count of application sessions. |
+| `CPU_Usage` | Numeric | Percent (%) | Simulated | Generated from the normalized network load index plus configurable Gaussian noise, then bounded to 0–100%. |
+| `Response_Time` | Numeric | Milliseconds (ms) | Simulated | Generated from the load index, simulated CPU usage, a configurable nonlinear saturation term, and configurable Gaussian noise. It is not measured server latency. |
+| `Traffic_Level` | Categorical | `Normal`, `Elevated`, `DDoS-like` | Source label plus derived category | Source label `1` has precedence and maps to `DDoS-like`. Source label `0` is split into `Normal` and `Elevated` using a configurable, data-derived load-index threshold. |
 
-The five numeric fields are required by the planned CSV upload contract. `Traffic_Level` is optional on upload and is needed only for group comparisons; the API contract leaves open whether uploads without it will be rejected or have it derived. For simulator output, the research plan calls for deriving it from packet-rate bands.
+## Load index and classification
 
-## Analysis conventions
+The load index uses the three observed network measures. Each feature is divided by its 99th percentile among cleaned SDN observations and clipped to `[0, 1]` for this index only. The output feature values remain in their stated units.
 
-- Each row represents one simulated server observation. The observation interval and whether rows are independent must be specified by the simulator before generated data is analyzed.
-- Use `Packet_Rate`, `Bandwidth`, `Active_Connections`, and `CPU_Usage` as candidate predictors of `Response_Time`.
-- Use `Traffic_Level` only as a grouping field for supporting comparisons. Do not treat the category as another measured load variable.
-- Preserve field names and capitalization when importing or exporting CSV data; these names are used by the planned API and R functions.
-- Values must be numeric for the five required fields. Missing-value handling, acceptable ranges, and treatment of invalid or non-finite values must be defined by the upload and analysis implementation.
-- Any traffic-level cut points must be documented and kept consistent between derivation, analysis, and reports. The cut points are not yet specified.
+```text
+Load_Index = (scaled Packet_Rate + scaled Bandwidth + scaled Active_Connections) / 3
+```
+
+The equal weights are a transparent simulation choice, not estimated effects. For benign records, the boundary is the quantile `Normal / (Normal + Elevated)` of the benign load-index distribution. The configured target mix therefore determines the benign boundary. Labeled attack rows are assigned `DDoS-like` first, regardless of load. The generator then samples the configured scenario proportions; those proportions describe this experimental dataset, not real traffic prevalence.
+
+## Valid ranges and application compatibility
+
+The generator's configured limits are 0–50,000 packets/s, 0–100 Mbps, 0–5,000 active flows, 0–100% CPU, and 0–5,000 ms response time. The 100 Mbps ceiling is a preprocessing bound; it is not a measured network capacity.
+
+The requested `Bandwidth` unit is Mbps. Existing application documentation and UI still describe `Bandwidth` as a 0–100 percentage (`docs/research/VARIABLE_DICTIONARY.md`, `backend/config.py`, and `frontend/pages/simulation.html`). This generator preserves the six column names and writes Mbps as requested, but that unit mismatch must be resolved before interpreting application predictions or UI input as compatible bandwidth values. Application code is not changed by the generator work.
 
 ## Related documentation
 
-- [Research variable dictionary](../docs/research/VARIABLE_DICTIONARY.md) describes the variables in the context of the study.
-- [Research methodology](../docs/research/METHODOLOGY.md) defines the planned models and analysis workflow.
-- [API contract](../docs/API_CONTRACT.md) specifies dataset upload and summary behavior.
-- [Data provenance](DATA_PROVENANCE.md) records the origin and status of files in `data/`.
-
-## Open decisions
-
-1. Define the packet-rate cut points and exact derivation rule for `Traffic_Level`.
-2. Specify the observation interval and simulator measurement semantics for each row.
-3. Set valid numeric ranges and missing-value policy for uploaded and generated datasets.
-4. Confirm whether upload processing derives `Traffic_Level` when it is omitted.
+- [Data provenance](DATA_PROVENANCE.md) records source selection, exclusions, cleaning, and reproducibility.
+- [Simulation model](../simulation/SIMULATION_MODEL.md) defines the transformation and target equations.
+- [Research methodology](../docs/research/METHODOLOGY.md) describes the approved regression analyses; this implementation does not change those methods.

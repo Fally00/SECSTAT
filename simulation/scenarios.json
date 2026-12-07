@@ -1,0 +1,95 @@
+{
+  "generator_version": "1.0.0",
+  "seed": 42,
+  "target_rows": 5000,
+  "scenario_proportions": {
+    "Normal": 0.6,
+    "Elevated": 0.25,
+    "DDoS-like": 0.15
+  },
+  "source": {
+    "dataset_name": "SDN DDoS dataset (repository file; source snapshot not independently checksummed)",
+    "path": "data/raw/dataset_sdn.csv/dataset_sdn.csv",
+    "fields": {
+      "label": "label",
+      "packet_rate": "pktrate",
+      "byte_count": "bytecount",
+      "duration_seconds": "dur",
+      "duration_nanoseconds": "dur_nsec",
+      "active_flows": "flows"
+    },
+    "labels": {
+      "benign": "0",
+      "ddos": "1"
+    }
+  },
+  "excluded_sources": [
+    {
+      "dataset": "CIC-DDoS2019",
+      "path": "data/raw/CIC-DDoS2019/cicddos2019_dataset.csv",
+      "reason": "The repository copy has per-flow packet and byte features and attack labels, but no flow identifier or timestamp and no compatible active-connection count. It is not merged into the record-level SDN observations."
+    },
+    {
+      "dataset": "CIC-IDS2017",
+      "path": "data/raw/CIC-IDS2017/CICIDS2017.csv",
+      "reason": "The repository copy has per-flow traffic features and multiple attack labels, but no flow identifier or timestamp and no compatible active-connection count. Its labels also include non-DDoS attacks. It is not merged into the record-level SDN observations."
+    }
+  ],
+  "valid_ranges": {
+    "packet_rate_max": 50000,
+    "bandwidth_mbps_max": 100,
+    "active_connections_max": 5000,
+    "cpu_usage_min_pct": 0,
+    "cpu_usage_max_pct": 100,
+    "response_time_min_ms": 0,
+    "response_time_max_ms": 5000
+  },
+  "load_index": {
+    "reference_quantile": 0.99,
+    "normalization": "Each non-negative network measure is divided by its source 99th percentile and clipped to [0, 1] for the load index only. Output features remain in their source-derived units.",
+    "weights": {
+      "Packet_Rate": 0.3333333333333333,
+      "Bandwidth": 0.3333333333333333,
+      "Active_Connections": 0.3333333333333333
+    }
+  },
+  "classification": {
+    "attack_label_precedence": "Rows with source label 1 are DDoS-like regardless of load index.",
+    "benign_rule": "For rows with source label 0, classify at or below the configured benign load quantile as Normal and above it as Elevated.",
+    "benign_normal_quantile_rule": "Normal target proportion / (Normal + Elevated target proportions)."
+  },
+  "simulation_model": {
+    "cpu_usage": {
+      "equation": "CPU_Usage = clip(intercept_pct + load_coefficient_pct * load_index + Normal(0, noise_sd_pct), valid_ranges.cpu_usage_min_pct, valid_ranges.cpu_usage_max_pct)",
+      "intercept_pct": 12,
+      "load_coefficient_pct": 75,
+      "noise_sd_pct": 3
+    },
+    "response_time": {
+      "equation": "Response_Time = clip(intercept_ms + load_coefficient_ms * load_index + cpu_coefficient_ms * CPU_Usage/100 + saturation_coefficient_ms * max(0, (load_index - saturation_threshold)/(1 - saturation_threshold))^saturation_power + Normal(0, noise_sd_ms), valid_ranges.response_time_min_ms, valid_ranges.response_time_max_ms)",
+      "intercept_ms": 25,
+      "load_coefficient_ms": 100,
+      "cpu_coefficient_ms": 450,
+      "saturation": {
+        "threshold": 0.7,
+        "coefficient_ms": 3500,
+        "power": 3
+      },
+      "noise_sd_ms": 25
+    },
+    "interpretation": "CPU_Usage and Response_Time are simulated experimental targets. Parameters are transparent, configurable scenario assumptions and are not fitted to or validated against server measurements."
+  },
+  "test_splits": {
+    "count": 4,
+    "rows_per_split": 25,
+    "seed_offset": 1,
+    "sampling": "Four disjoint, deterministic, scenario-stratified samples from the master dataset."
+  },
+  "output_paths": {
+    "master": "data/processed/MasterDataset.CSV",
+    "master_provenance": "data/processed/MasterDataset.provenance.csv",
+    "generation_report": "data/processed/GenerationReport.json",
+    "test_directory": "data/test_split",
+    "test_provenance": "data/test_split/TestSplits.provenance.csv"
+  }
+}

@@ -1,0 +1,3 @@
+# Raw source datasets are large and should remain local rather than be committed.
+*
+!.gitignore
