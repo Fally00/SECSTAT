@@ -6,7 +6,8 @@ if (interactive()) {
   ask <- function(prompt) {
     cat(prompt)
     out <- readLines(.con, n = 1)
-    if (length(out) == 0) "" else out
+    if (length(out) == 0) stop("No input available.")
+    out
   }
 }
 

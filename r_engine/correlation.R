@@ -140,7 +140,7 @@ if (strength < 0.3) {
 }
 ################الرسمه ########
 
-if (.Platform$OS.type == "windows") {
+if (interactive() && .Platform$OS.type == "windows") {
   windows(
     width = 10,
     height = 7,

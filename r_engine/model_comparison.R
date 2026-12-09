@@ -16,7 +16,7 @@ ask <- function(msg, default = "") {
   }
   cat(msg)
   ans <- if (interactive()) readline() else readLines(stdin_con, n = 1)
-  if (length(ans) == 0) return(default)
+  if (length(ans) == 0) stop("No input available.")
   ans <- trimws(ans)
   if (ans == "") default else ans
 }
