@@ -136,7 +136,9 @@ def _register_blueprints(app):
             log.warning("backend.routes.%s has no blueprint `bp` yet; route skipped", name)
             status[name] = "pending"
             continue
-        app.register_blueprint(blueprint, url_prefix=f"{API_PREFIX}/{name}")
+        app.register_blueprint(
+            blueprint, url_prefix=f"{API_PREFIX}/{name}", name=name
+        )
         status[name] = "registered"
     return status
 

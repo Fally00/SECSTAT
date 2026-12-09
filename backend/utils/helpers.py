@@ -123,12 +123,15 @@ def save_uploaded_file(
     target_dir = Path(directory)
     target_dir.mkdir(parents=True, exist_ok=True)
     target = target_dir / f"{uuid4().hex}{suffix}"
+    created = False
     try:
         # Exclusive creation prevents accidental overwrite, including in the
         # extremely unlikely event that a generated identifier already exists.
         with target.open("xb") as destination:
+            created = True
             shutil.copyfileobj(stream, destination)
     except Exception:
-        target.unlink(missing_ok=True)
+        if created:
+            target.unlink(missing_ok=True)
         raise
     return target

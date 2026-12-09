@@ -11,7 +11,7 @@ Tables: datasets, simulation_runs, analysis_runs, model_results, reports.
 * Getters return `dict` or `None; list functions return `(items, total)``.
 """
 
-from _future_ import annotations
+from __future__ import annotations
 
 import json
 import sqlite3
@@ -174,11 +174,17 @@ def close_db(exception: BaseException | None = None) -> None:
 
 
 def init_db() -> None:
-    """Create all tables if they do not exist yet."""
+    """Create the schema for a fresh database; reject unsupported versions."""
     connection = get_db()
+
+    current_version = connection.execute("PRAGMA user_version").fetchone()[0]
+    if current_version not in (0, SCHEMA_VERSION):
+        raise RuntimeError(f"Unsupported database schema version: {current_version}")
+
     connection.executescript(SCHEMA)
-    connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-    connection.commit()
+    if current_version == 0:
+        connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+        connection.commit()
 
 
 def init_app(app) -> None:
@@ -474,6 +480,16 @@ def create_model_result(
     metrics: dict | None = None,
     summary: Any = None,
 ) -> dict[str, Any]:
+    if run_id is not None:
+        run = get_analysis_run(run_id)
+        if run is None:
+            raise ValueError(f"analysis run {run_id} does not exist")
+        if run["dataset_id"] != dataset_id:
+            raise ValueError(
+                f"analysis run {run_id} belongs to dataset {run['dataset_id']}, "
+                f"not dataset {dataset_id}"
+            )
+
     return _insert("model_results", {
         "dataset_id": dataset_id,
         "run_id": run_id,
