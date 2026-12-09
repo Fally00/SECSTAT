@@ -1,0 +1,10 @@
+/* Shared Plotly chart helpers for M7. M2/M6 can import this file and call the same API. */
+(function(global){
+ const base={paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'DM Sans, sans-serif',color:'#667a70',size:11},margin:{l:48,r:18,t:12,b:45},xaxis:{gridcolor:'#edf2ed',zerolinecolor:'#dce7e0'},yaxis:{gridcolor:'#edf2ed',zerolinecolor:'#dce7e0'},legend:{orientation:'h',y:-.25}};
+ function render(id,traces,layout={}){const el=document.getElementById(id);if(!el||!global.Plotly)return;global.Plotly.newPlot(el,traces,{...base,...layout},{responsive:true,displayModeBar:false});}
+ function scatterFit(id,points,linear,polynomial){render(id,[{x:points.x,y:points.y,mode:'markers',name:'Observed data',marker:{size:6,color:'#9bb6a6',opacity:.75}},{x:linear.x,y:linear.y,mode:'lines',name:'Linear baseline',line:{color:'#9aa99f',dash:'dash',width:2}},{x:polynomial.x,y:polynomial.y,mode:'lines',name:'Polynomial fit',line:{color:'#16835d',width:3}}],{xaxis:{title:'Packet rate (packets/s)'},yaxis:{title:'Response time (ms)' }});}
+ function residuals(id,x,y){render(id,[{x,y,mode:'markers',name:'Residuals',marker:{color:'#16835d',size:7,opacity:.7}},{x:[Math.min(...x),Math.max(...x)],y:[0,0],mode:'lines',name:'Zero line',line:{color:'#e8b65f',dash:'dash',width:2}}],{xaxis:{title:'Fitted response time (ms)'},yaxis:{title:'Residuals (ms)' }});}
+ function qq(id,theoretical,sample){render(id,[{x:theoretical,y:sample,mode:'markers',name:'Residual quantiles',marker:{color:'#16835d',size:7}},{x:[-3,3],y:[-3,3],mode:'lines',name:'Reference line',line:{color:'#e8b65f',dash:'dash'}}],{xaxis:{title:'Theoretical quantiles'},yaxis:{title:'Sample quantiles'}});}
+ function compare(id,labels,values){render(id,[{x:values,y:labels,type:'bar',orientation:'h',text:values.map(v=>v.toFixed(1)+' ms'),textposition:'outside',marker:{color:['#9bb6a6','#16835d']},hoverinfo:'skip'}],{showlegend:false,xaxis:{title:'CV RMSE (ms)',range:[0,38]},yaxis:{automargin:true},margin:{l:100,r:50,t:10,b:45}});}
+ global.SECSTATCharts={render,scatterFit,residuals,qq,compare};
+})(window);
