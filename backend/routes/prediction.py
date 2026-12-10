@@ -1,86 +1,83 @@
-# API route handlers for predicting server response time and load level from user-supplied traffic metrics.
-"""Dataset routes, mounted at /api/datasets.
+"""Prediction endpoints used by the Impact Predictor page."""
 
-    GET    /                    list datasets (kind, source, limit, offset)
-    POST   /                    upload a CSV (multipart field "file", optional "name")
-    GET    /<id>                one dataset
-    GET    /<id>/preview        table rows (limit, offset)
-    GET    /<id>/summary        column types and missing values
-    DELETE /<id>                delete a processed dataset
-
-Service interface expected from backend/services/dataset_service.py (M4).
-"Not found" is signalled by returning None / False; business-rule failures
-(missing columns, deleting a raw dataset) are raised as ApiError by the service.
-
-    list_datasets(kind, source, limit, offset) -> (items, total)
-    save_upload(file, name)       -> dataset dict
-    get_dataset(dataset_id)       -> dataset dict | None
-    preview(dataset_id, limit, offset) -> {"columns", "rows", "total_rows"} | None
-    summary(dataset_id)           -> {"rows", "columns": [...]} | None
-    delete_dataset(dataset_id)    -> True | False
-
-Upload safety: the route only checks type, extension and name. The service
-must parse the CSV itself (required columns, numeric types) and store the file
-under a generated name, never under `file.filename`.
-
-Until a service function exists, non-production environments answer with the
-fixtures from docs/API_CONTRACT.md and add the header "X-SECSTAT-Mock: 1".
-In production a missing service gives 501 not_implemented.
-"""
-
-import importlib
-import re
-from datetime import datetime, timezone
-
-from flask import Blueprint, current_app, make_response, request
-from werkzeug.utils import secure_filename
+from flask import Blueprint, request
 
 from backend.app import ApiError, ok
+from backend.services import prediction_service
+from backend.services.prediction_service import PredictionServiceError
+from backend.utils.validators import ValidationError
 
-bp = Blueprint("datasets", __name__)
-
-_KINDS = ("raw", "processed")
-_SOURCES = ("simulated", "uploaded")
-_NAME_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9 _.-]{0,99}$")
-_COLUMNS = ["Packet_Rate", "Bandwidth", "Active_Connections", "CPU_Usage", "Response_Time", "Traffic_Level"]
+bp = Blueprint("prediction", __name__)
 
 
-# --------------------------------------------------------------------------
-# Plumbing
-# --------------------------------------------------------------------------
+def _invalid(message: str, field: str = "request") -> ApiError:
+    return ApiError(
+        "validation_error",
+        "Request has invalid fields.",
+        422,
+        {"fields": {field: message}},
+    )
 
-def _service(func_name):
+
+def _json_object() -> dict:
+    if not request.is_json:
+        raise ApiError("bad_request", "Request body must be JSON.", 400)
+    body = request.get_json(silent=False)
+    if not isinstance(body, dict):
+        raise _invalid("Request body must be a JSON object.")
+    return body
+
+
+def _handle_service_error(error: Exception):
+    message = str(error)
+    if "not found" in message.lower():
+        raise ApiError("not_found", message, 404) from None
+    raise _invalid(message) from None
+
+
+@bp.get("/load-levels")
+def load_levels():
+    return ok(prediction_service.get_load_levels())
+
+
+@bp.post("")
+def create_prediction():
+    body = _json_object()
+    unknown = set(body) - {"model_id", "inputs", "interval_level"}
+    if unknown:
+        raise _invalid(f"Unsupported request fields: {', '.join(sorted(unknown))}.")
     try:
-        module = importlib.import_module("backend.services.dataset_service")
-    except ImportError:
-        return None
-    return getattr(module, func_name, None)
+        result = prediction_service.predict(
+            body.get("model_id"),
+            body.get("inputs"),
+            body.get("interval_level", prediction_service.DEFAULT_INTERVAL_LEVEL),
+        )
+    except ValidationError as exc:
+        raise _invalid(str(exc)) from None
+    except PredictionServiceError as exc:
+        _handle_service_error(exc)
+    return ok(result)
 
 
-def _run(func_name, mock, **kwargs):
-    """Return (result, is_mock)."""
-    func = _service(func_name)
-    if func is not None:
-        return func(**kwargs), False
-    if current_app.config["ENV"] == "production":
-        raise ApiError("not_implemented", f"dataset_service.{func_name} is not implemented.", 501)
-    return mock(), True
-
-
-def _send(data, mocked, status=200, meta=None):
-    response = make_response(*ok(data, status, meta))
-    if mocked:
-        response.headers["X-SECSTAT-Mock"] = "1"
-    return response
-
-
-def _now():
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-
-
-def _invalid(fields):
-    return ApiError("validation_error", "Request has invalid fields.", 422, {"fields": fields})
-
-
-def _not_found():
-    return ApiError("not_found", "Dataset not found.", 404)
+@bp.post("/curve")
+def create_prediction_curve():
+    body = _json_object()
+    unknown = set(body) - {
+        "model_id", "predictor", "points", "fixed", "interval_level", "observed_limit"
+    }
+    if unknown:
+        raise _invalid(f"Unsupported request fields: {', '.join(sorted(unknown))}.")
+    try:
+        result = prediction_service.predict_curve(
+            model_id=body.get("model_id"),
+            predictor=body.get("predictor", "Packet_Rate"),
+            points=body.get("points", prediction_service.DEFAULT_CURVE_POINTS),
+            fixed=body.get("fixed"),
+            interval_level=body.get("interval_level", prediction_service.DEFAULT_INTERVAL_LEVEL),
+            observed_limit=body.get("observed_limit", prediction_service.DEFAULT_OBSERVED_LIMIT),
+        )
+    except ValidationError as exc:
+        raise _invalid(str(exc)) from None
+    except PredictionServiceError as exc:
+        _handle_service_error(exc)
+    return ok(result)

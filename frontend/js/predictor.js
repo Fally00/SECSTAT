@@ -11,7 +11,7 @@
 // Impact predictor page
 // Talks to: GET /api/analysis/models, POST /api/prediction, POST /api/prediction/curve
 
-const API = "/api";
+const api = window.SECSTATApp.api;
 
 // predictor name (as the backend knows it) -> input id on the page
 const FIELDS = {
@@ -41,27 +41,6 @@ function formatMs(value) {
 
 function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-async function request(path, options) {
-  const response = await fetch(API + path, options);
-  const body = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    const error = body && body.error ? body.error : {};
-    const problem = new Error(error.message || "Request failed (" + response.status + ")");
-    problem.fields = error.details ? error.details.fields : null;
-    throw problem;
-  }
-  return body.data;
-}
-
-function postJson(path, payload) {
-  return request(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
 }
 
 function showError(message) {
@@ -169,7 +148,7 @@ async function loadChart(inputs, predicted) {
   delete fixed.Packet_Rate; // the curve moves along Packet_Rate, so it is not "fixed"
 
   try {
-    const curve = await postJson("/prediction/curve", {
+    const curve = await api.post("/prediction/curve", {
       model_id: currentModel.id,
       predictor: "Packet_Rate",
       points: 100,
@@ -224,7 +203,7 @@ async function loadChart(inputs, predicted) {
 // ---------- main flow ----------
 
 async function loadModel() {
-  const models = await request("/analysis/models?predictable=true");
+  const models = await api.get("/analysis/models?predictable=true");
 
   if (!models || models.length === 0) {
     throw new Error("No fitted model is available yet. Fit one in the Regression lab first.");
@@ -256,7 +235,7 @@ async function onPredict() {
   button.disabled = true;
 
   try {
-    const data = await postJson("/prediction", {
+    const data = await api.post("/prediction", {
       model_id: currentModel.id,
       inputs: inputs,
       interval_level: 0.95,
