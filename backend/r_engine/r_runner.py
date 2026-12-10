@@ -201,7 +201,9 @@ def run_r(
     if save_path is not None:
         request["save_model_path"] = str(save_path)
 
-    timeout = int(timeout or cfg["R_TIMEOUT_SECONDS"])
+    timeout = int(cfg["R_TIMEOUT_SECONDS"] if timeout is None else timeout)
+    if timeout < 1:
+        raise ValueError("timeout must be at least one second")
     temp_root = Path(cfg["R_TEMP_DIR"])
     temp_root.mkdir(parents=True, exist_ok=True)
     job_dir = Path(tempfile.mkdtemp(prefix="job-", dir=temp_root))
@@ -253,13 +255,13 @@ def run_r(
         if not payload.get("ok"):
             raise _r_error(str(payload.get("error") or "R reported an error."), stderr)
 
-        result = json_safe(payload.get("result"))
-        if result in (None, {}, []):
-            raise _r_error("R returned an empty result.")
-
         model_saved = bool(payload.get("model_saved")) and save_path is not None and save_path.is_file()
         if expect_model and not model_saved:
             raise _r_error("The R function did not return a fitted model.")
+
+        result = json_safe(payload.get("result"))
+        if result in (None, {}, []) and not model_saved:
+            raise _r_error("R returned an empty result.")
 
         return {
             "result": result,
@@ -287,6 +289,8 @@ def run_analysis(
     if entry is None:
         raise ValueError(f"unknown analysis type {analysis_type!r}")
     fits_model = bool(entry["fits_model"])
+    if fits_model and not save_model_as:
+        raise ValueError(f"analysis type {analysis_type!r} requires a model filename")
     return run_r(
         entry["script"], entry["function"], args,
         data_path=data_path, model_args=model_args,
