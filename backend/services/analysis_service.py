@@ -17,6 +17,7 @@ from backend.config import (
     GROUP,
 )
 from backend.r_engine.r_runner import (
+    ApiError,
     run_analysis as run_r_analysis,
     new_model_filename,
     delete_model_file,
@@ -521,7 +522,7 @@ def run_analysis(
         except Exception:
             pass
 
-        if isinstance(exc, (ValidationError, AnalysisServiceError)):
+        if isinstance(exc, (ValidationError, AnalysisServiceError, ApiError)):
             raise
 
-        raise AnalysisServiceError(f"Analysis failed: {exc}") from exc# Business logic orchestrating statistical analyses by validating inputs, invoking R engine scripts, and storing results.
+        raise AnalysisServiceError(f"Analysis failed: {exc}") from exc
