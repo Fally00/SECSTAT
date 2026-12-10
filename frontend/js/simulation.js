@@ -1,10 +1,6 @@
 let generatorForm = document.querySelector("#generator-form");
 let sampleCount = document.querySelector("#sample-count");
 let randomSeed = document.querySelector("#random-seed");
-let packetRateRange = document.querySelector("#packet-rate-range");
-let bandwidthRange = document.querySelector("#bandwidth-range");
-let connectionsRange = document.querySelector("#connections-range");
-let cpuRange = document.querySelector("#cpu-range");
 let generateDatasetButton = document.querySelector("#generate-dataset-button");
 let outputDatasetName = document.querySelector("#output-dataset-name");
 
@@ -112,6 +108,7 @@ if (generatorForm) {
 
     const payload = {
       n_rows: nRows,
+      scenario_mix: { normal: 0.6, elevated: 0.25, ddos_like: 0.15 },
       seed,
       name,
     };
