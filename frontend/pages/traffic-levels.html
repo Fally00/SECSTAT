@@ -1,147 +1,250 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Traffic levels · SECSTAT</title>
-    <link rel="stylesheet" href="../css/style.css">
-    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SECSTAT — Traffic levels</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="../js/traffic-levels.js" defer></script>
 </head>
+<body class="app">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a class="brand" href="../index.html">
+        <img class="brand-logo" src="../assets/images/banner.svg" alt="SECSTAT — Security Analytics & Telemetry" width="220" height="71">
+      </a>
 
-<body>
-    <div class="app">
-        <aside class="sidebar">
-            <div class="brand"><strong>REGRESSION</strong><span>MODEL. UNDERSTAND. PREDICT.</span></div>
-            <div>
-                <div class="nav-label">WORKSPACE / M7</div>
-                <nav class="nav"><a href="regression.html" class=""><span>▤</span>Regression lab</a><a
-                        href="traffic-levels.html" class="active"><span>◫</span>Traffic levels</a><a
-                        href="diagnostics.html" class=""><span>⌁</span>Diagnostics</a><a href="model-comparison.html"
-                        class=""><span>⇄</span>Model comparison</a><a href="reports.html"
-                        class=""><span>▧</span>Reports</a></nav>
-            </div>
-            <div class="sidebar-foot">ACADEMIC PROJECT<br><strong>DDoS impact prediction</strong><br>Sample data · Not
-                live traffic<br><br>Modern Regression / 2026</div>
-        </aside>
-        <main class="main">
-            <div class="topline"><span>PROJECT WORKSPACE　/　RESPONSE-TIME ANALYSIS</span><span class="status">● Sample
-                    environment</span></div>
-            <header class="page-head">
-                <div class="eyebrow">STATISTICAL INTERFACES & VISUALIZATION</div>
-                <h1>Traffic levels</h1>
-                <p>Turn traffic conditions into a meaningful load assessment.</p>
+      <nav class="navigation">
+        <p class="navigation-heading">WORKSPACE</p>
+
+        <ul class="navigation-list">
+          <li class="navigation-item">
+            <a class="navigation-link" href="../index.html">Dashboard</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="predictor.html">Impact predictor</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="simulation.html">Simulation lab</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="datasets.html">Datasets</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="regression.html">Regression lab</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link navigation-link-active" href="traffic-levels.html">Traffic levels</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="diagnostics.html">Diagnostics</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="model-comparison.html">Model comparison</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="reports.html">Reports</a>
+          </li>
+        </ul>
+      </nav>
+
+      <footer class="sidebar-footer">
+        <div class="project-card">
+          <p class="project-label">ACADEMIC PROJECT</p>
+          <p class="project-title">DDoS impact prediction</p>
+          <p class="project-description">Sample data · Not live traffic</p>
+        </div>
+
+        <p class="sidebar-copyright">Modern Regression / 2026</p>
+      </footer>
+    </aside>
+
+    <main class="workspace">
+      <header class="workspace-header">
+        <p class="workspace-breadcrumb">
+          PROJECT WORKSPACE / RESPONSE-TIME ANALYSIS
+        </p>
+
+        <div class="workspace-account">
+          <span class="environment-badge">
+            <span class="environment-indicator" aria-hidden="true">●</span>
+            Sample environment
+          </span>
+
+          <button class="account-button" id="account-button" type="button">
+            MR / Researcher
+          </button>
+        </div>
+      </header>
+
+      <section class="page-heading">
+        <div class="page-heading-content">
+          <h1 class="page-title" id="page-title">Traffic levels</h1>
+          <p class="page-description">
+            Turn traffic conditions into a meaningful load assessment.
+          </p>
+        </div>
+      </section>
+
+      <div class="traffic-levels-layout">
+        <section class="summary-grid" aria-label="Current traffic metrics">
+          <article class="card summary-card">
+            <h2 class="summary-label">Packet rate</h2>
+            <p class="summary-value" id="metric-packet-rate">5,000</p>
+            <p class="summary-description">packets per second</p>
+          </article>
+
+          <article class="card summary-card">
+            <h2 class="summary-label">Bandwidth</h2>
+            <p class="summary-value" id="metric-bandwidth">70%</p>
+            <p class="summary-description">of available capacity</p>
+          </article>
+
+          <article class="card summary-card">
+            <h2 class="summary-label">Active connections</h2>
+            <p class="summary-value" id="metric-active-connections">1,200</p>
+            <p class="summary-description">concurrent connections</p>
+          </article>
+
+          <article class="card summary-card">
+            <h2 class="summary-label">CPU usage</h2>
+            <p class="summary-value" id="metric-cpu-usage">65%</p>
+            <p class="summary-description">current utilization</p>
+          </article>
+        </section>
+
+        <div class="traffic-levels-grid">
+          <section class="card thresholds-card">
+            <header class="card-header">
+              <h2 class="card-title">Understand the thresholds</h2>
+              <p class="card-description">
+                Illustrative ranges for the sample environment
+              </p>
             </header>
-            <div class="grid metrics">
-                <div class="metric">
-                    <div class="k">Packet rate</div>
-                    <div class="v">5,000</div>
-                    <div class="sub">packets per second</div>
-                </div>
-                <div class="metric">
-                    <div class="k">Bandwidth</div>
-                    <div class="v">70%</div>
-                    <div class="sub">of available capacity</div>
-                </div>
-                <div class="metric">
-                    <div class="k">Active connections</div>
-                    <div class="v">1,200</div>
-                    <div class="sub">concurrent connections</div>
-                </div>
-                <div class="metric">
-                    <div class="k">CPU usage</div>
-                    <div class="v">65%</div>
-                    <div class="sub">current utilization</div>
-                </div>
-            </div>
-            <div class="grid content-wide">
-                <section class="card">
-                    <div class="eyebrow">TRAFFIC CLASSIFICATION</div>
-                    <h2>Understand the thresholds</h2>
-                    <p class="hint">Illustrative ranges for the sample environment.</p>
-                    <div class="table-wrap">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Level</th>
-                                    <th>Packet rate / s</th>
-                                    <th>Response time</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>Low</td>
-                                    <td>0–1,999</td>
-                                    <td>Below 100 ms</td>
-                                    <td><span class="pill">Normal</span></td>
-                                </tr>
-                                <tr>
-                                    <td>Moderate</td>
-                                    <td>2,000–3,999</td>
-                                    <td>100–199 ms</td>
-                                    <td><span class="pill">Watch</span></td>
-                                </tr>
-                                <tr>
-                                    <td>High · Current</td>
-                                    <td>4,000–6,999</td>
-                                    <td>200–349 ms</td>
-                                    <td><span class="pill gold">High load</span></td>
-                                </tr>
-                                <tr>
-                                    <td>Critical</td>
-                                    <td>7,000+</td>
-                                    <td>350 ms and above</td>
-                                    <td><span class="pill gold">Critical</span></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="note" style="margin-top:20px"><strong>Where this scenario sits</strong><br>5,000
-                        packets/s falls within the illustrative high-load band.</div>
-                    <div class="level-strip">
-                        <div></div>
-                        <div></div>
-                        <div></div>
-                        <div></div>
-                    </div>
-                    <div class="level-labels"><span>Low<br>0–1,999</span><span>Moderate<br>2,000–3,999</span><span>High
-                            ●<br>4,000–6,999</span><span>Critical<br>7,000+</span></div>
-                </section>
-                <aside class="card">
-                    <div class="eyebrow">CURRENT SCENARIO</div><span class="pill gold">● High server load</span>
-                    <div style="font:700 38px 'Space Grotesk';margin:16px 0 2px">240.5 ms</div>
-                    <div class="muted" style="font-size:11px">Predicted response time</div>
-                    <p class="hint" style="margin-top:8px">95% interval: 205.1–275.9 ms</p>
-                    <div class="signal-list">
-                        <div class="signal"><b>Polynomial model</b>
-                            <p>Within training range</p>
-                        </div>
-                        <div class="signal"><b>Monitor CPU and bandwidth</b>
-                            <p>Watch resource utilization as traffic moves toward the critical band.</p>
-                        </div>
-                    </div>
-                    <h2 style="margin-top:20px">Before setting production limits</h2>
-                    <div class="signal-list">
-                        <div class="signal">
-                            <p>01 Validate thresholds with your workload.</p>
-                        </div>
-                        <div class="signal">
-                            <p>02 Review latency alongside resource use.</p>
-                        </div>
-                        <div class="signal">
-                            <p>03 Refit when traffic patterns change.</p>
-                        </div>
-                    </div>
-                    <p class="footnote">Sample data · No live monitoring. Ranges are illustrative, not operational
-                        alerting rules.</p>
-                </aside>
-            </div>
-            <footer class="footnote">M7 · Statistical interfaces & visualization · Sample data only</footer>
-        </main>
-    </div>
-    <script src="../js/charts.js"></script>
-    <script src="../js/analysis.js"></script>
-</body>
 
+            <div class="threshold-table" role="table" aria-label="Traffic load thresholds">
+              <div class="threshold-row threshold-row-header" role="row">
+                <span class="threshold-cell" role="columnheader">Level</span>
+                <span class="threshold-cell" role="columnheader">Packet rate / s</span>
+                <span class="threshold-cell" role="columnheader">Response time</span>
+              </div>
+
+              <button class="threshold-row" type="button" data-level="low" role="row">
+                <span class="threshold-cell" data-role="level-label" role="cell">Low</span>
+                <span class="threshold-cell" role="cell">0–1,999</span>
+                <span class="threshold-cell" role="cell">Below 100 ms</span>
+              </button>
+
+              <button class="threshold-row" type="button" data-level="moderate" role="row">
+                <span class="threshold-cell" data-role="level-label" role="cell">Moderate</span>
+                <span class="threshold-cell" role="cell">2,000–3,999</span>
+                <span class="threshold-cell" role="cell">100–199 ms</span>
+              </button>
+
+              <button class="threshold-row threshold-row-active" type="button" data-level="high" aria-pressed="true" role="row">
+                <span class="threshold-cell" data-role="level-label" role="cell">High · Current</span>
+                <span class="threshold-cell" role="cell">4,000–6,999</span>
+                <span class="threshold-cell" role="cell">200–349 ms</span>
+              </button>
+
+              <button class="threshold-row" type="button" data-level="critical" role="row">
+                <span class="threshold-cell" data-role="level-label" role="cell">Critical</span>
+                <span class="threshold-cell" role="cell">7,000+</span>
+                <span class="threshold-cell" role="cell">350 ms and above</span>
+              </button>
+            </div>
+          </section>
+
+          <aside class="card scenario-card" aria-label="Current scenario summary">
+            <p class="scenario-eyebrow">CURRENT SCENARIO</p>
+
+            <span class="scenario-status-pill" id="scenario-status-pill" data-level="high">
+              ● High server load
+            </span>
+
+            <div class="scenario-response">
+              <p class="scenario-response-value" id="scenario-response-value">240.5 ms</p>
+              <p class="scenario-response-label">Predicted response time</p>
+            </div>
+
+            <p class="scenario-interval" id="scenario-interval">
+              95% interval: 205.1–275.9 ms
+            </p>
+            <p class="scenario-model-note" id="scenario-model-note">
+              Polynomial model · Within training range
+            </p>
+            <p class="scenario-guidance-note" id="scenario-guidance-note">
+              Watch CPU and bandwidth as traffic moves toward the critical band.
+            </p>
+          </aside>
+        </div>
+
+        <div class="traffic-levels-grid">
+          <section class="card band-position-card">
+            <header class="card-header">
+              <h2 class="card-title">Where this scenario sits</h2>
+              <p class="band-summary" id="band-summary">
+                5,000 packets/s falls within the illustrative high-load band.
+              </p>
+            </header>
+
+            <div class="load-bands" role="group" aria-label="Traffic load bands">
+              <button class="load-band load-band-low" type="button" data-level="low">
+                <span class="load-band-name">Low</span>
+                <span class="load-band-range">0–1,999</span>
+              </button>
+
+              <button class="load-band load-band-moderate" type="button" data-level="moderate">
+                <span class="load-band-name">Moderate</span>
+                <span class="load-band-range">2,000–3,999</span>
+              </button>
+
+              <button class="load-band load-band-high load-band-active" type="button" data-level="high" aria-pressed="true">
+                <span class="load-band-name">High ●</span>
+                <span class="load-band-range">4,000–6,999</span>
+              </button>
+
+              <button class="load-band load-band-critical" type="button" data-level="critical">
+                <span class="load-band-name">Critical</span>
+                <span class="load-band-range">7,000+</span>
+              </button>
+            </div>
+
+            <p class="band-footnote">
+              Ranges are illustrative, not operational alerting rules.
+            </p>
+          </section>
+
+          <aside class="card guidance-card">
+            <h2 class="card-title guidance-title">Before setting production limits</h2>
+
+            <ol class="guidance-list">
+              <li class="guidance-item">
+                <span class="guidance-index">01</span>
+                <span class="guidance-text">Validate thresholds with your workload.</span>
+              </li>
+              <li class="guidance-item">
+                <span class="guidance-index">02</span>
+                <span class="guidance-text">Review latency alongside resource use.</span>
+              </li>
+              <li class="guidance-item">
+                <span class="guidance-index">03</span>
+                <span class="guidance-text">Refit when traffic patterns change.</span>
+              </li>
+            </ol>
+
+            <p class="guidance-footnote">SAMPLE DATA · NO LIVE MONITORING</p>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="../js/charts.js"></script>
+  <script src="../js/analysis.js"></script>
+</body>
 </html>

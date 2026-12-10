@@ -48,7 +48,17 @@ select {
 }
 
 .brand {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
     padding: 0 10px
+}
+
+.brand-logo {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
 }
 
 .brand strong {

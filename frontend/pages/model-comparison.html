@@ -1,114 +1,206 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Model comparison · SECSTAT</title>
-    <link rel="stylesheet" href="../css/style.css">
-    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SECSTAT — Model comparison</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="../js/charts.js" defer></script>
+  <script src="../js/model-comparison.js" defer></script>
 </head>
+<body class="app">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a class="brand" href="../index.html">
+        <img class="brand-logo" src="../assets/images/banner.svg" alt="SECSTAT — Security Analytics & Telemetry" width="220" height="71">
+      </a>
 
-<body>
-    <div class="app">
-        <aside class="sidebar">
-            <div class="brand"><strong>REGRESSION</strong><span>MODEL. UNDERSTAND. PREDICT.</span></div>
-            <div>
-                <div class="nav-label">WORKSPACE / M7</div>
-                <nav class="nav"><a href="regression.html" class=""><span>▤</span>Regression lab</a><a
-                        href="traffic-levels.html" class=""><span>◫</span>Traffic levels</a><a href="diagnostics.html"
-                        class=""><span>⌁</span>Diagnostics</a><a href="model-comparison.html"
-                        class="active"><span>⇄</span>Model comparison</a><a href="reports.html"
-                        class=""><span>▧</span>Reports</a></nav>
+      <nav class="navigation">
+        <p class="navigation-heading">WORKSPACE</p>
+
+        <ul class="navigation-list">
+          <li class="navigation-item">
+            <a class="navigation-link" href="../index.html">Dashboard</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="predictor.html">Impact predictor</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="simulation.html">Simulation lab</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="datasets.html">Datasets</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="regression.html">Regression lab</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="traffic-levels.html">Traffic levels</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="diagnostics.html">Diagnostics</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link navigation-link-active" href="model-comparison.html">Model comparison</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="reports.html">Reports</a>
+          </li>
+        </ul>
+      </nav>
+
+      <footer class="sidebar-footer">
+        <div class="project-card">
+          <p class="project-label">ACADEMIC PROJECT</p>
+          <p class="project-title">DDoS impact prediction</p>
+          <p class="project-description">Sample data · Not live traffic</p>
+        </div>
+
+        <p class="sidebar-copyright">Modern Regression  /  2026</p>
+      </footer>
+    </aside>
+
+    <main class="workspace">
+      <header class="workspace-header">
+        <p class="workspace-breadcrumb">PROJECT WORKSPACE   /   RESPONSE-TIME ANALYSIS</p>
+
+        <div class="workspace-account">
+          <span class="environment-badge">
+            <span class="environment-indicator" aria-hidden="true">●</span>
+            Sample environment
+          </span>
+
+          <button class="account-button" id="account-button" type="button">
+            MR  /  Researcher
+          </button>
+        </div>
+      </header>
+
+      <section class="page-heading">
+        <div class="page-heading-content">
+          <h1 class="page-title" id="page-title">Model comparison</h1>
+          <p class="page-description">Compare like for like. Choose the model with evidence.</p>
+        </div>
+      </section>
+
+      <div class="comparison-layout">
+        <section class="summary-grid" aria-label="Model comparison summary">
+          <article class="card summary-card">
+            <p class="summary-label">Models evaluated</p>
+            <p class="summary-value" id="models-evaluated-value">2</p>
+            <p class="summary-description" id="models-evaluated-sub">Linear and polynomial</p>
+          </article>
+
+          <article class="card summary-card">
+            <p class="summary-label">Selected model</p>
+            <p class="summary-value" id="selected-model-value">Polynomial</p>
+            <p class="summary-description" id="selected-model-sub">Degree 2 · Final model</p>
+          </article>
+
+          <article class="card summary-card">
+            <p class="summary-label">Best CV RMSE</p>
+            <p class="summary-value" id="best-rmse-value">18.4 ms</p>
+            <p class="summary-description">Lower is better</p>
+          </article>
+
+          <article class="card summary-card">
+            <p class="summary-label">RMSE reduction</p>
+            <p class="summary-value summary-value-accent" id="rmse-reduction-value">41%</p>
+            <p class="summary-description">Compared with linear baseline</p>
+          </article>
+        </section>
+
+        <section class="card validation-results-card">
+          <header class="card-header card-header-split">
+            <h2 class="card-title">The evidence, side by side</h2>
+            <p class="card-description" id="comparison-dataset-meta">sim_seed42 · 1,000 rows · 5-fold CV</p>
+          </header>
+
+          <div class="comparison-table-wrap">
+            <div class="comparison-table" role="table" aria-label="Model validation results">
+              <div class="comparison-table-head" role="row">
+                <span role="columnheader">Model</span>
+                <span role="columnheader">Degree</span>
+                <span role="columnheader">Adjusted R²</span>
+                <span role="columnheader">CV RMSE</span>
+                <span role="columnheader">Status</span>
+              </div>
+
+              <div class="comparison-rows-body" id="comparison-rows-body">
+                <button class="comparison-row comparison-row-selected" type="button" data-model-key="polynomial" aria-pressed="true">
+                  <span>Polynomial</span>
+                  <span>2</span>
+                  <span>0.87</span>
+                  <span>18.4 ms</span>
+                  <span>✓ Final model</span>
+                </button>
+                <button class="comparison-row" type="button" data-model-key="linear" aria-pressed="false">
+                  <span>Linear</span>
+                  <span>1</span>
+                  <span>0.74</span>
+                  <span>31.2 ms</span>
+                  <span>Baseline</span>
+                </button>
+              </div>
             </div>
-            <div class="sidebar-foot">ACADEMIC PROJECT<br><strong>DDoS impact prediction</strong><br>Sample data · Not
-                live traffic<br><br>Modern Regression / 2026</div>
-        </aside>
-        <main class="main">
-            <div class="topline"><span>PROJECT WORKSPACE　/　RESPONSE-TIME ANALYSIS</span><span class="status">● Sample
-                    environment</span></div>
-            <header class="page-head">
-                <div class="eyebrow">STATISTICAL INTERFACES & VISUALIZATION</div>
-                <h1>Model comparison</h1>
-                <p>Compare like for like. Choose the model with evidence.</p>
-            </header>
-            <div class="grid metrics">
-                <div class="metric">
-                    <div class="k">Models evaluated</div>
-                    <div class="v">2</div>
-                    <div class="sub">Linear and polynomial</div>
-                </div>
-                <div class="metric">
-                    <div class="k">Selected model</div>
-                    <div class="v" style="font-size:21px">Polynomial</div>
-                    <div class="sub">Degree 2 · Final model</div>
-                </div>
-                <div class="metric">
-                    <div class="k">Best CV RMSE</div>
-                    <div class="v">18.4 ms</div>
-                    <div class="sub">Lower is better</div>
-                </div>
-                <div class="metric">
-                    <div class="k">RMSE reduction</div>
-                    <div class="v">41%</div>
-                    <div class="sub">Compared with linear baseline</div>
-                </div>
+          </div>
+
+          <p class="card-description">Both models use the same sample dataset and validation setup for a fair comparison.</p>
+          <p class="card-note">Adjusted R²: higher is better &nbsp;&nbsp;&nbsp; · &nbsp;&nbsp;&nbsp; CV RMSE: lower is better</p>
+        </section>
+
+        <div class="comparison-bottom-grid">
+          <section class="card error-comparison-card">
+            <h2 class="comparison-chart-title">Less error. More confidence.</h2>
+            <p class="card-description">Cross-validated RMSE in milliseconds · lower is better</p>
+
+            <div class="error-bar-group">
+              <div class="error-bar-header">
+                <span>Linear</span>
+                <span id="linear-rmse-label">31.2 ms</span>
+              </div>
+              <div class="error-bar-track">
+                <div class="error-bar-fill error-bar-fill-baseline" id="linear-error-bar" style="width: 89.1%;"></div>
+              </div>
             </div>
-            <div class="card">
-                <div class="eyebrow">sim_seed42 · 1,000 rows · 5-fold CV</div>
-                <h2>The evidence, side by side</h2>
-                <p class="hint">Both models use the same sample dataset and validation setup for a fair comparison.</p>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Model</th>
-                                <th>Degree</th>
-                                <th>Adjusted R²</th>
-                                <th>CV RMSE</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Polynomial</strong></td>
-                                <td>2</td>
-                                <td>0.87</td>
-                                <td>18.4 ms</td>
-                                <td><span class="pill">✓ Final model</span></td>
-                            </tr>
-                            <tr>
-                                <td>Linear</td>
-                                <td>1</td>
-                                <td>0.74</td>
-                                <td>31.2 ms</td>
-                                <td><span class="pill gold">Baseline</span></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <p class="footnote">Adjusted R²: higher is better · CV RMSE: lower is better</p>
+
+            <div class="error-bar-group">
+              <div class="error-bar-header error-bar-header-accent">
+                <span>Polynomial</span>
+                <span id="polynomial-rmse-label">18.4 ms</span>
+              </div>
+              <div class="error-bar-track">
+                <div class="error-bar-fill error-bar-fill-selected" id="polynomial-error-bar" style="width: 52.6%;"></div>
+              </div>
             </div>
-            <div class="grid content-wide">
-                <section class="card">
-                    <h2>Less error. More confidence.</h2>
-                    <p class="hint">Cross-validated RMSE in milliseconds · lower is better</p>
-                    <div id="compareChart" class="chart"></div>
-                    <div class="note">12.8 ms lower validation error than the baseline.</div>
-                </section>
-                <aside class="card"><span class="pill">POLYNOMIAL SELECTED</span>
-                    <h2 style="margin-top:17px">A better fit for nonlinear traffic.</h2>
-                    <p class="hint" style="line-height:1.7">Adjusted R² improves from 0.74 to 0.87, while validation
-                        error falls by approximately 41%.</p><button class="btn"
-                        onclick="location.href='diagnostics.html'">Review diagnostics →</button>
-                    <p class="footnote">Review diagnostics before applying to new workloads.</p>
-                </aside>
+
+            <div class="error-bar-scale" aria-hidden="true">
+              <span>0</span>
+              <span>10</span>
+              <span>20</span>
+              <span>30</span>
+              <span>35 ms</span>
             </div>
-            <footer class="footnote">M7 · Statistical interfaces & visualization · Sample data only</footer>
-        </main>
-    </div>
-    <script src="../js/charts.js"></script>
-    <script src="../js/analysis.js"></script>
+
+            <p class="error-comparison-callout" id="error-callout">12.8 ms lower validation error than the baseline.</p>
+            <div id="compareChart" class="chart" hidden></div>
+          </section>
+
+          <aside class="card selection-rationale-card">
+            <p class="selection-eyebrow" id="selection-eyebrow">POLYNOMIAL SELECTED</p>
+            <h2 class="selection-title" id="selection-title">A better fit for<br>nonlinear traffic.</h2>
+            <p class="selection-description" id="selection-description">Adjusted R² improves from 0.74 to 0.87, while validation error falls by approximately 41%.</p>
+            <button class="selection-action-button" id="use-selected-model-button" type="button">Use Polynomial model  →</button>
+            <p class="selection-footnote" id="selection-footnote">Review diagnostics before applying to new workloads.</p>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
 </body>
-
 </html>

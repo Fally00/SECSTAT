@@ -1,104 +1,199 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Diagnostics · SECSTAT</title>
-    <link rel="stylesheet" href="../css/style.css">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECSTAT — Diagnostics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/pages.css">
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-</head>
+    <script src="../js/charts.js" defer></script>
+    <script src="../js/analysis.js" defer></script>
+    <script src="../js/diagnostics.js" defer></script>
+  </head>
+  <body class="app">
+    <div class="app-layout">
+      <aside class="sidebar">
+        <a class="brand" href="../index.html">
+          <img class="brand-logo" src="../assets/images/banner.svg" alt="SECSTAT — Security Analytics & Telemetry" width="220" height="71">
+        </a>
 
-<body>
-    <div class="app">
-        <aside class="sidebar">
-            <div class="brand"><strong>REGRESSION</strong><span>MODEL. UNDERSTAND. PREDICT.</span></div>
-            <div>
-                <div class="nav-label">WORKSPACE / M7</div>
-                <nav class="nav"><a href="regression.html" class=""><span>▤</span>Regression lab</a><a
-                        href="traffic-levels.html" class=""><span>◫</span>Traffic levels</a><a href="diagnostics.html"
-                        class="active"><span>⌁</span>Diagnostics</a><a href="model-comparison.html"
-                        class=""><span>⇄</span>Model comparison</a><a href="reports.html"
-                        class=""><span>▧</span>Reports</a></nav>
-            </div>
-            <div class="sidebar-foot">ACADEMIC PROJECT<br><strong>DDoS impact prediction</strong><br>Sample data · Not
-                live traffic<br><br>Modern Regression / 2026</div>
-        </aside>
-        <main class="main">
-            <div class="topline"><span>PROJECT WORKSPACE　/　RESPONSE-TIME ANALYSIS</span><span class="status">● Sample
-                    environment</span></div>
-            <header class="page-head">
-                <div class="eyebrow">STATISTICAL INTERFACES & VISUALIZATION</div>
-                <h1>Diagnostics</h1>
-                <p>Look beyond the score. Understand your model’s behavior.</p>
-            </header>
-            <div class="grid metrics">
-                <div class="metric">
-                    <div class="k">Final model</div>
-                    <div class="v" style="font-size:21px">Polynomial</div>
-                    <div class="sub">Degree 2 · sim_seed42</div>
+        <nav class="navigation">
+          <p class="navigation-heading">WORKSPACE</p>
+
+          <ul class="navigation-list">
+            <li class="navigation-item">
+              <a class="navigation-link" href="../index.html">Dashboard</a>
+            </li>
+            <li class="navigation-item">
+              <a class="navigation-link" href="predictor.html">Impact predictor</a>
+            </li>
+            <li class="navigation-item">
+              <a class="navigation-link" href="simulation.html">Simulation lab</a>
+            </li>
+            <li class="navigation-item">
+              <a class="navigation-link" href="datasets.html">Datasets</a>
+            </li>
+            <li class="navigation-item">
+              <a class="navigation-link" href="regression.html">Regression lab</a>
+            </li>
+            <li class="navigation-item">
+              <a class="navigation-link" href="traffic-levels.html">Traffic levels</a>
+            </li>
+            <li class="navigation-item">
+              <a class="navigation-link navigation-link-active" href="diagnostics.html">Diagnostics</a>
+            </li>
+            <li class="navigation-item">
+              <a class="navigation-link" href="model-comparison.html">Model comparison</a>
+            </li>
+            <li class="navigation-item">
+              <a class="navigation-link" href="reports.html">Reports</a>
+            </li>
+          </ul>
+        </nav>
+
+        <footer class="sidebar-footer">
+          <div class="project-card">
+            <p class="project-label">ACADEMIC PROJECT</p>
+            <p class="project-title">DDoS impact prediction</p>
+            <p class="project-description">Sample data · Not live traffic</p>
+          </div>
+
+          <p class="sidebar-copyright">Modern Regression  /  2026</p>
+        </footer>
+      </aside>
+
+      <main class="workspace">
+        <header class="workspace-header">
+          <p class="workspace-breadcrumb">PROJECT WORKSPACE   /   RESPONSE-TIME ANALYSIS</p>
+
+          <div class="workspace-account">
+            <span class="environment-badge">
+              <span class="environment-indicator" aria-hidden="true">●</span>
+              Sample environment
+            </span>
+
+            <button class="account-button" id="account-button" type="button">
+              MR  /  Researcher
+            </button>
+          </div>
+        </header>
+
+        <section class="page-heading">
+          <div class="page-heading-content">
+            <h1 class="page-title" id="page-title">Diagnostics</h1>
+            <p class="page-description">Look beyond the score. Understand your model’s behavior.</p>
+          </div>
+        </section>
+
+        <div class="diagnostics-layout">
+          <section class="summary-grid" aria-label="Diagnostic summary">
+            <article class="card summary-card">
+              <p class="summary-label">Final model</p>
+              <p class="summary-value" id="diag-model-value">Polynomial</p>
+              <p class="summary-description" id="diag-model-sub">Degree 2 · sim_seed42</p>
+            </article>
+
+            <article class="card summary-card">
+              <p class="summary-label">Adjusted R²</p>
+              <p class="summary-value summary-value-accent" id="diag-adjr2-value">0.87</p>
+              <p class="summary-description" id="diag-adjr2-sub">Fit on sample dataset</p>
+            </article>
+
+            <article class="card summary-card">
+              <p class="summary-label">CV RMSE</p>
+              <p class="summary-value" id="diag-cvrmse-value">18.4 ms</p>
+              <p class="summary-description">Cross-validated error</p>
+            </article>
+
+            <article class="card summary-card">
+              <p class="summary-label">Observations</p>
+              <p class="summary-value" id="diag-obs-value">1,000</p>
+              <p class="summary-description">Illustrative diagnostic view</p>
+            </article>
+          </section>
+
+          <div class="diagnostics-middle-grid">
+            <section class="card diagnostics-residual-card">
+              <header class="card-header">
+                <h2 class="card-title">What the residuals reveal</h2>
+                <p class="card-description">Residuals (ms) · Look for a random spread around zero</p>
+              </header>
+
+              <div id="residualChart" class="chart-container diagnostics-chart-container"></div>
+
+              <p class="card-note">Residual = observed response time − fitted response time</p>
+            </section>
+
+            <aside class="card diagnostics-signals-card">
+              <h2 class="card-title">Read the signals</h2>
+
+              <div class="signal-list" id="signal-list">
+                <div class="signal-item">
+                  <p class="signal-title">Residual pattern</p>
+                  <p class="signal-copy">No strong trend is visible in this sample.</p>
                 </div>
-                <div class="metric">
-                    <div class="k">Adjusted R²</div>
-                    <div class="v">0.87</div>
-                    <div class="sub">Fit on sample dataset</div>
+                <div class="signal-item">
+                  <p class="signal-title">Variance</p>
+                  <p class="signal-copy">Review spread at higher fitted values.</p>
                 </div>
-                <div class="metric">
-                    <div class="k">CV RMSE</div>
-                    <div class="v">18.4 ms</div>
-                    <div class="sub">Cross-validated error</div>
+                <div class="signal-item">
+                  <p class="signal-title">Normality</p>
+                  <p class="signal-copy">Approximately symmetric in this sample.</p>
                 </div>
-                <div class="metric">
-                    <div class="k">Observations</div>
-                    <div class="v">1,000</div>
-                    <div class="sub">Illustrative diagnostic view</div>
+                <div class="signal-item">
+                  <p class="signal-title">Influential points</p>
+                  <p class="signal-copy">Review extreme observations before use.</p>
                 </div>
-            </div>
-            <div class="grid content-two">
-                <section>
-                    <div class="card">
-                        <h2>What the residuals reveal</h2>
-                        <p class="hint">Residuals (ms) · Look for a random spread around zero</p>
-                        <div id="residualChart" class="chart"></div>
-                        <div class="footnote">Residual = observed response time − fitted response time</div>
-                    </div>
-                    <div class="card">
-                        <h2>Normal Q–Q plot</h2>
-                        <p class="hint">Compare sample residual quantiles with theoretical normal quantiles.</p>
-                        <div id="qqChart" class="chart"></div>
-                        <p class="footnote">Illustrative frequencies, not a formal normality test.</p>
-                    </div>
-                </section>
-                <aside>
-                    <div class="card">
-                        <h2>Read the signals</h2>
-                        <p class="hint">Diagnostic interpretation for this sample.</p>
-                        <div class="signal-list">
-                            <div class="signal"><b>Residual pattern</b>
-                                <p>No strong trend is visible in this sample.</p>
-                            </div>
-                            <div class="signal"><b>Variance</b>
-                                <p>Review spread at higher fitted values.</p>
-                            </div>
-                            <div class="signal"><b>Normality</b>
-                                <p>Approximately symmetric in this sample.</p>
-                            </div>
-                            <div class="signal"><b>Influential points</b>
-                                <p>Review extreme observations before use.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="note"><strong>Use diagnostics alongside validation</strong><br>The polynomial model
-                        captures nonlinear response-time behavior better than the linear baseline on this sample. Review
-                        outliers, test on unseen traffic, and monitor model drift before production use.</div>
-                    <p class="footnote">Sample analysis · No automated statistical test implied.</p>
-                </aside>
-            </div>
-            <footer class="footnote">M7 · Statistical interfaces & visualization · Sample data only</footer>
-        </main>
+              </div>
+            </aside>
+          </div>
+
+          <div class="diagnostics-bottom-grid">
+            <section class="card diagnostics-histogram-card">
+              <h2 class="card-title">Centered around zero</h2>
+
+              <div class="residual-histogram" id="residual-histogram" aria-label="Residual frequency distribution">
+                <div class="residual-bar" style="height: 12px;"></div>
+                <div class="residual-bar" style="height: 29px;"></div>
+                <div class="residual-bar" style="height: 47px;"></div>
+                <div class="residual-bar" style="height: 69px;"></div>
+                <div class="residual-bar residual-bar-peak" style="height: 82px;"></div>
+                <div class="residual-bar" style="height: 73px;"></div>
+                <div class="residual-bar" style="height: 49px;"></div>
+                <div class="residual-bar" style="height: 28px;"></div>
+                <div class="residual-bar" style="height: 14px;"></div>
+              </div>
+
+              <div class="residual-buckets">
+                <span>−40 ms</span>
+                <span>0</span>
+                <span>+40 ms</span>
+              </div>
+
+              <div id="qqChart" class="chart-container diagnostics-qq-slot" hidden></div>
+
+              <p class="card-note">Illustrative frequencies, not a formal normality test.</p>
+            </section>
+
+            <section class="card diagnostics-interpretation-card">
+              <h2 class="diagnostics-interpretation-title">Use diagnostics alongside validation</h2>
+              <p class="diagnostics-interpretation-body" id="diag-interp-primary">
+                The polynomial model captures nonlinear response-time behavior better than the linear baseline on this sample.
+              </p>
+              <p class="diagnostics-interpretation-secondary">
+                Review outliers, test on unseen traffic, and monitor model drift before production use.
+              </p>
+              <p class="diagnostics-interpretation-eyebrow">
+                SAMPLE ANALYSIS · NO AUTOMATED STATISTICAL TEST IMPLIED
+              </p>
+            </section>
+          </div>
+        </div>
+      </main>
     </div>
-    <script src="../js/charts.js"></script>
-    <script src="../js/analysis.js"></script>
-</body>
-
+  </body>
 </html>

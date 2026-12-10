@@ -1,1 +1,322 @@
 /* Page grid, navigation sidebar/header, and responsive layout styles for the SECSTAT web interface. */
+
+/* ---------- base ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body.app {
+  background: #f7f8f4;
+  color: #193a30;
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+p,
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+/* ---------- layout ---------- */
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 224px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding: 32px 20px 24px;
+  background: #14513e;
+  color: #ffffff;
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.brand-name {
+  display: block;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #ffffff;
+}
+
+.brand-tagline {
+  display: block;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #ddf4e9;
+}
+
+.brand-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.navigation-heading {
+  margin-bottom: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #ddf4e9;
+}
+
+.navigation-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.navigation-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #ddf4e9;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.navigation-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.navigation-link-active {
+  background: #ddf4e9;
+  color: #14513e;
+  font-weight: 600;
+}
+
+.navigation-link-active:hover {
+  background: #ddf4e9;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 12px;
+  border-radius: 10px;
+  background: #193a30;
+}
+
+.project-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #ddf4e9;
+}
+
+.project-title {
+  font-size: 11px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.project-description {
+  font-size: 9px;
+  font-weight: 400;
+  color: #ddf4e9;
+}
+
+.sidebar-copyright {
+  font-size: 10px;
+  font-weight: 400;
+  color: #ddf4e9;
+}
+
+/* ---------- workspace ---------- */
+
+.workspace {
+  flex: 1;
+  min-width: 0;
+  margin-left: 224px;
+  padding: 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.workspace-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 36px;
+  gap: 16px;
+}
+
+.workspace-breadcrumb {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #667a70;
+}
+
+.workspace-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.environment-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: #ddf4e9;
+  font-size: 11px;
+  font-weight: 500;
+  color: #14513e;
+  white-space: nowrap;
+}
+
+.environment-indicator {
+  font-size: 9px;
+  line-height: 1;
+}
+
+.account-button {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #e9efeb;
+  color: #193a30;
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.account-button:hover {
+  background: #dce7e0;
+}
+
+/* ---------- page heading ---------- */
+
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 82px;
+}
+
+.page-heading-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.page-title {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #193a30;
+}
+
+.page-description {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #667a70;
+}
+
+/* ---------- responsive layout ---------- */
+
+@media (max-width: 760px) {
+  .sidebar {
+    position: static;
+    width: 100%;
+    padding: 20px;
+    gap: 20px;
+  }
+
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .workspace {
+    margin-left: 0;
+    padding: 20px;
+  }
+
+  .workspace-header,
+  .page-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media print {
+  .sidebar,
+  .workspace-header,
+  .page-heading {
+    display: none;
+  }
+
+  .workspace {
+    margin-left: 0;
+    padding: 0;
+  }
+}
