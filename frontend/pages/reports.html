@@ -1,6 +1,5 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -10,97 +9,151 @@
     <link rel="stylesheet" href="../css/pages.css">
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 </head>
+<body class="app">
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a class="brand" href="../index.html">
+        <img class="brand-logo" src="../assets/images/banner.svg" alt="SECSTAT — Security Analytics & Telemetry" width="220" height="71">
+      </a>
 
-<body>
-    <div class="app">
-        <aside class="sidebar">
-            <div class="brand"><strong>REGRESSION</strong><span>MODEL. UNDERSTAND. PREDICT.</span></div>
-            <div>
-                <div class="nav-label">WORKSPACE / M7</div>
-                <nav class="nav"><a href="regression.html" class=""><span>▤</span>Regression lab</a><a
-                        href="traffic-levels.html" class=""><span>◫</span>Traffic levels</a><a href="diagnostics.html"
-                        class=""><span>⌁</span>Diagnostics</a><a href="model-comparison.html"
-                        class=""><span>⇄</span>Model comparison</a><a href="reports.html"
-                        class="active"><span>▧</span>Reports</a></nav>
-            </div>
-            <div class="sidebar-foot">ACADEMIC PROJECT<br><strong>DDoS impact prediction</strong><br>Sample data · Not
-                live traffic<br><br>Modern Regression / 2026</div>
-        </aside>
-        <main class="main">
-            <div class="topline"><span>PROJECT WORKSPACE　/　RESPONSE-TIME ANALYSIS</span><span class="status">● Sample
-                    environment</span></div>
-            <header class="page-head">
-                <div class="eyebrow">STATISTICAL INTERFACES & VISUALIZATION</div>
-                <h1>Reports</h1>
-                <p>Bring your findings together, ready to share.</p>
+      <nav class="navigation">
+        <p class="navigation-heading">WORKSPACE</p>
+
+        <ul class="navigation-list">
+          <li class="navigation-item">
+            <a class="navigation-link" href="../index.html">Dashboard</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="predictor.html">Impact predictor</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="simulation.html">Simulation lab</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="datasets.html">Datasets</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="regression.html">Regression lab</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="traffic-levels.html">Traffic levels</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="diagnostics.html">Diagnostics</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link" href="model-comparison.html">Model comparison</a>
+          </li>
+          <li class="navigation-item">
+            <a class="navigation-link navigation-link-active" href="reports.html">Reports</a>
+          </li>
+        </ul>
+      </nav>
+
+      <footer class="sidebar-footer">
+        <div class="project-card">
+          <p class="project-label">ACADEMIC PROJECT</p>
+          <p class="project-title">DDoS impact prediction</p>
+          <p class="project-description">Sample data · Not live traffic</p>
+        </div>
+
+        <p class="sidebar-copyright">Modern Regression / 2026</p>
+      </footer>
+    </aside>
+
+    <main class="workspace">
+      <header class="workspace-header">
+        <p class="workspace-breadcrumb">
+          PROJECT WORKSPACE / RESPONSE-TIME ANALYSIS
+        </p>
+
+        <div class="workspace-account">
+          <span class="environment-badge">
+            <span class="environment-indicator" aria-hidden="true">●</span>
+            Sample environment
+          </span>
+
+          <button class="account-button" id="account-button" type="button">
+            MR / Researcher
+          </button>
+        </div>
+      </header>
+
+      <section class="page-heading">
+        <div class="page-heading-content">
+          <h1 class="page-title" id="page-title">Reports</h1>
+          <p class="page-description">
+            Bring your findings together, ready to share.
+          </p>
+        </div>
+      </section>
+
+      <div class="reports-layout">
+        <section class="report-actions-bar" aria-label="Report actions">
+          <p class="report-count" id="report-count">3 saved sample reports</p>
+
+          <div class="report-controls">
+            <select class="report-format-select" id="report-format" aria-label="Export format">
+              <option value="pdf">Format: PDF</option>
+              <option value="html">Format: HTML</option>
+              <option value="markdown">Format: Markdown</option>
+              <option value="print">Format: Print</option>
+            </select>
+
+            <button class="button" id="export-report-button" type="button">
+              ↓ Export selected
+            </button>
+
+            <button class="button button-primary" id="create-report-button" type="button">
+              + Create report
+            </button>
+          </div>
+        </section>
+
+        <div class="reports-grid">
+          <section class="card reports-list-card">
+            <header class="card-header">
+              <h2 class="card-title">Your analysis, ready to share</h2>
+              <p class="card-description">
+                Select a report to preview its summary.
+              </p>
             </header>
-            <div class="top-actions no-print"
-                style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
-                <span class="muted" style="font-size:12px">3 saved sample reports</span>
-                <div class="btn-row"><select id="format" class="field" style="margin:0">
-                        <option>PDF</option>
-                        <option>Print</option>
-                    </select><button class="btn secondary" id="exportBtn">↓ Export selected</button><button class="btn"
-                        id="createBtn">+ Create report</button></div>
+
+            <div class="report-list" id="report-list" role="listbox" aria-label="Saved reports">
+              <button class="report-item report-item-selected" type="button" data-report-id="response-time-analysis">
+                <span class="report-item-title">Response-time analysis</span>
+                <span class="report-item-meta">Full analysis · sim_seed42</span>
+                <span class="report-item-meta">Polynomial · 1,000 observations</span>
+                <span class="report-item-action">● Selected preview &nbsp;·&nbsp; Ready to export</span>
+              </button>
+
+              <button class="report-item" type="button" data-report-id="model-validation-summary">
+                <span class="report-item-title">Model validation summary</span>
+                <span class="report-item-meta">Comparison · sim_seed42</span>
+                <span class="report-item-meta">Linear vs Polynomial · Cross-validation</span>
+                <span class="report-item-action">Preview report &nbsp;→</span>
+              </button>
+
+              <button class="report-item" type="button" data-report-id="traffic-scenario-summary">
+                <span class="report-item-title">Traffic scenario summary</span>
+                <span class="report-item-meta">Scenario · 5,000 packets/s</span>
+                <span class="report-item-meta">240.5 ms predicted · High server load</span>
+                <span class="report-item-action">Preview report &nbsp;→</span>
+              </button>
             </div>
-            <div class="grid report-layout">
-                <section class="card no-print">
-                    <h2>Your analysis, ready to share</h2>
-                    <p class="hint">Select a report to preview its summary.</p>
-                    <div id="reportList">
-                        <div class="report-item selected" data-report="0"><b>Response-time analysis</b><small>Full
-                                analysis · sim_seed42</small><small style="display:block;margin-top:6px">Polynomial ·
-                                1,000 observations</small><span class="pill" style="margin-top:9px">Selected preview ·
-                                Ready to export</span></div>
-                        <div class="report-item" data-report="1"><b>Model validation summary</b><small>Comparison ·
-                                sim_seed42</small><small style="display:block;margin-top:6px">Linear vs Polynomial ·
-                                Cross-validation</small></div>
-                        <div class="report-item" data-report="2"><b>Traffic scenario summary</b><small>Scenario · 5,000
-                                packets/s</small><small style="display:block;margin-top:6px">240.5 ms predicted · High
-                                server load</small></div>
-                    </div>
-                    <p class="footnote">Exports include sample-data tables, model settings and validation results.</p>
-                </section>
-                <section class="card">
-                    <div style="display:flex;justify-content:space-between;gap:8px">
-                        <div>
-                            <h2>Report preview</h2>
-                            <p class="hint">Preview updates when you select a report.</p>
-                        </div><span class="pill">PDF / 1 PAGE</span>
-                    </div>
-                    <div class="report-sheet" id="reportPreview">
-                        <div class="report-brand">MODERN REGRESSION</div>
-                        <div class="eyebrow" style="margin-top:8px">SAMPLE ANALYSIS / 01</div>
-                        <h2>Response-time analysis</h2>
-                        <p class="muted" style="font-size:11px">Dataset: sim_seed42 · 1,000 rows · Seed 42</p>
-                        <div class="report-stats">
-                            <div><small>Final model</small><b>Polynomial</b></div>
-                            <div><small>Adjusted R²</small><b>0.87</b></div>
-                            <div><small>CV RMSE</small><b>18.4 ms</b></div>
-                        </div>
-                        <h3 style="font:600 15px 'Space Grotesk'">Executive summary</h3>
-                        <p style="font-size:12px;line-height:1.7">The polynomial model captures nonlinear response-time
-                            behavior and outperforms the linear baseline on the sample dataset.</p>
-                        <h3 style="font:600 15px 'Space Grotesk'">Key findings</h3>
-                        <ol style="font-size:12px;line-height:1.9;padding-left:20px">
-                            <li>Validation RMSE is 18.4 ms versus 31.2 ms for Linear.</li>
-                            <li>Adjusted R² improves from 0.74 to 0.87.</li>
-                            <li>Review diagnostics before applying to new workloads.</li>
-                        </ol>
-                        <h3 style="font:600 15px 'Space Grotesk'">Validation setup</h3>
-                        <p style="font-size:12px;line-height:1.7">5-fold cross-validation · Polynomial degree 2 · Same
-                            dataset and seed for both models.</p>
-                        <hr style="border:0;border-top:1px solid var(--border);margin-top:28px">
-                        <p class="muted" style="font-size:10px">Sample data only · Not an operational forecast <span
-                                style="float:right">01 / 01</span></p>
-                    </div>
-                </section>
+
+            <p class="report-list-note">
+              Exports include sample-data tables, model settings and validation results.
+            </p>
+            <p class="report-list-subnote">
+              Report content is illustrative, not a live analysis.
+            </p>
+          </section>
+
+          <section class="report-preview-panel" aria-label="Report preview">
+            <div class="report-preview-header">
+              <h2 class="report-preview-heading">Report preview</h2>
+              <span class="report-preview-meta" id="preview-format-badge">PDF &nbsp;/&nbsp; 1 PAGE</span>
             </div>
-            <footer class="footnote">M7 · Statistical interfaces & visualization · Sample data only</footer>
-        </main>
-    </div>
-    <script src="../js/charts.js"></script>
-    <script src="../js/analysis.js"></script>
-</body>
 
 </html>
