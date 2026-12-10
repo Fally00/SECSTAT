@@ -1,12 +1,147 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Traffic levels · SECSTAT</title><link rel="stylesheet" href="../css/styles.css"><script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script></head>
-<body><div class="app"><aside class="sidebar"><div class="brand"><strong>REGRESSION</strong><span>MODEL. UNDERSTAND. PREDICT.</span></div><div><div class="nav-label">WORKSPACE / M7</div><nav class="nav"><a href="regression.html" class=""><span>▤</span>Regression lab</a><a href="traffic_levels.html" class="active"><span>◫</span>Traffic levels</a><a href="diagnostics.html" class=""><span>⌁</span>Diagnostics</a><a href="model_comparison.html" class=""><span>⇄</span>Model comparison</a><a href="reports.html" class=""><span>▧</span>Reports</a></nav></div><div class="sidebar-foot">ACADEMIC PROJECT<br><strong>DDoS impact prediction</strong><br>Sample data · Not live traffic<br><br>Modern Regression / 2026</div></aside>
-<main class="main"><div class="topline"><span>PROJECT WORKSPACE　/　RESPONSE-TIME ANALYSIS</span><span class="status">● Sample environment</span></div><header class="page-head"><div class="eyebrow">STATISTICAL INTERFACES & VISUALIZATION</div><h1>Traffic levels</h1><p>Turn traffic conditions into a meaningful load assessment.</p></header>
-<div class="grid metrics">
- <div class="metric"><div class="k">Packet rate</div><div class="v">5,000</div><div class="sub">packets per second</div></div><div class="metric"><div class="k">Bandwidth</div><div class="v">70%</div><div class="sub">of available capacity</div></div><div class="metric"><div class="k">Active connections</div><div class="v">1,200</div><div class="sub">concurrent connections</div></div><div class="metric"><div class="k">CPU usage</div><div class="v">65%</div><div class="sub">current utilization</div></div>
-</div>
-<div class="grid content-wide">
- <section class="card"><div class="eyebrow">TRAFFIC CLASSIFICATION</div><h2>Understand the thresholds</h2><p class="hint">Illustrative ranges for the sample environment.</p><div class="table-wrap"><table><thead><tr><th>Level</th><th>Packet rate / s</th><th>Response time</th><th>Status</th></tr></thead><tbody><tr><td>Low</td><td>0–1,999</td><td>Below 100 ms</td><td><span class="pill">Normal</span></td></tr><tr><td>Moderate</td><td>2,000–3,999</td><td>100–199 ms</td><td><span class="pill">Watch</span></td></tr><tr><td>High · Current</td><td>4,000–6,999</td><td>200–349 ms</td><td><span class="pill gold">High load</span></td></tr><tr><td>Critical</td><td>7,000+</td><td>350 ms and above</td><td><span class="pill gold">Critical</span></td></tr></tbody></table></div><div class="note" style="margin-top:20px"><strong>Where this scenario sits</strong><br>5,000 packets/s falls within the illustrative high-load band.</div><div class="level-strip"><div></div><div></div><div></div><div></div></div><div class="level-labels"><span>Low<br>0–1,999</span><span>Moderate<br>2,000–3,999</span><span>High ●<br>4,000–6,999</span><span>Critical<br>7,000+</span></div></section>
- <aside class="card"><div class="eyebrow">CURRENT SCENARIO</div><span class="pill gold">● High server load</span><div style="font:700 38px 'Space Grotesk';margin:16px 0 2px">240.5 ms</div><div class="muted" style="font-size:11px">Predicted response time</div><p class="hint" style="margin-top:8px">95% interval: 205.1–275.9 ms</p><div class="signal-list"><div class="signal"><b>Polynomial model</b><p>Within training range</p></div><div class="signal"><b>Monitor CPU and bandwidth</b><p>Watch resource utilization as traffic moves toward the critical band.</p></div></div><h2 style="margin-top:20px">Before setting production limits</h2><div class="signal-list"><div class="signal"><p>01 Validate thresholds with your workload.</p></div><div class="signal"><p>02 Review latency alongside resource use.</p></div><div class="signal"><p>03 Refit when traffic patterns change.</p></div></div><p class="footnote">Sample data · No live monitoring. Ranges are illustrative, not operational alerting rules.</p></aside>
-</div>
-<footer class="footnote">M7 · Statistical interfaces & visualization · Sample data only</footer></main></div><script src="../js/charts.js"></script><script src="../js/analysis.js"></script></body></html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Traffic levels · SECSTAT</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand"><strong>REGRESSION</strong><span>MODEL. UNDERSTAND. PREDICT.</span></div>
+            <div>
+                <div class="nav-label">WORKSPACE / M7</div>
+                <nav class="nav"><a href="regression.html" class=""><span>▤</span>Regression lab</a><a
+                        href="traffic-levels.html" class="active"><span>◫</span>Traffic levels</a><a
+                        href="diagnostics.html" class=""><span>⌁</span>Diagnostics</a><a href="model-comparison.html"
+                        class=""><span>⇄</span>Model comparison</a><a href="reports.html"
+                        class=""><span>▧</span>Reports</a></nav>
+            </div>
+            <div class="sidebar-foot">ACADEMIC PROJECT<br><strong>DDoS impact prediction</strong><br>Sample data · Not
+                live traffic<br><br>Modern Regression / 2026</div>
+        </aside>
+        <main class="main">
+            <div class="topline"><span>PROJECT WORKSPACE　/　RESPONSE-TIME ANALYSIS</span><span class="status">● Sample
+                    environment</span></div>
+            <header class="page-head">
+                <div class="eyebrow">STATISTICAL INTERFACES & VISUALIZATION</div>
+                <h1>Traffic levels</h1>
+                <p>Turn traffic conditions into a meaningful load assessment.</p>
+            </header>
+            <div class="grid metrics">
+                <div class="metric">
+                    <div class="k">Packet rate</div>
+                    <div class="v">5,000</div>
+                    <div class="sub">packets per second</div>
+                </div>
+                <div class="metric">
+                    <div class="k">Bandwidth</div>
+                    <div class="v">70%</div>
+                    <div class="sub">of available capacity</div>
+                </div>
+                <div class="metric">
+                    <div class="k">Active connections</div>
+                    <div class="v">1,200</div>
+                    <div class="sub">concurrent connections</div>
+                </div>
+                <div class="metric">
+                    <div class="k">CPU usage</div>
+                    <div class="v">65%</div>
+                    <div class="sub">current utilization</div>
+                </div>
+            </div>
+            <div class="grid content-wide">
+                <section class="card">
+                    <div class="eyebrow">TRAFFIC CLASSIFICATION</div>
+                    <h2>Understand the thresholds</h2>
+                    <p class="hint">Illustrative ranges for the sample environment.</p>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Level</th>
+                                    <th>Packet rate / s</th>
+                                    <th>Response time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Low</td>
+                                    <td>0–1,999</td>
+                                    <td>Below 100 ms</td>
+                                    <td><span class="pill">Normal</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Moderate</td>
+                                    <td>2,000–3,999</td>
+                                    <td>100–199 ms</td>
+                                    <td><span class="pill">Watch</span></td>
+                                </tr>
+                                <tr>
+                                    <td>High · Current</td>
+                                    <td>4,000–6,999</td>
+                                    <td>200–349 ms</td>
+                                    <td><span class="pill gold">High load</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Critical</td>
+                                    <td>7,000+</td>
+                                    <td>350 ms and above</td>
+                                    <td><span class="pill gold">Critical</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="note" style="margin-top:20px"><strong>Where this scenario sits</strong><br>5,000
+                        packets/s falls within the illustrative high-load band.</div>
+                    <div class="level-strip">
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                    </div>
+                    <div class="level-labels"><span>Low<br>0–1,999</span><span>Moderate<br>2,000–3,999</span><span>High
+                            ●<br>4,000–6,999</span><span>Critical<br>7,000+</span></div>
+                </section>
+                <aside class="card">
+                    <div class="eyebrow">CURRENT SCENARIO</div><span class="pill gold">● High server load</span>
+                    <div style="font:700 38px 'Space Grotesk';margin:16px 0 2px">240.5 ms</div>
+                    <div class="muted" style="font-size:11px">Predicted response time</div>
+                    <p class="hint" style="margin-top:8px">95% interval: 205.1–275.9 ms</p>
+                    <div class="signal-list">
+                        <div class="signal"><b>Polynomial model</b>
+                            <p>Within training range</p>
+                        </div>
+                        <div class="signal"><b>Monitor CPU and bandwidth</b>
+                            <p>Watch resource utilization as traffic moves toward the critical band.</p>
+                        </div>
+                    </div>
+                    <h2 style="margin-top:20px">Before setting production limits</h2>
+                    <div class="signal-list">
+                        <div class="signal">
+                            <p>01 Validate thresholds with your workload.</p>
+                        </div>
+                        <div class="signal">
+                            <p>02 Review latency alongside resource use.</p>
+                        </div>
+                        <div class="signal">
+                            <p>03 Refit when traffic patterns change.</p>
+                        </div>
+                    </div>
+                    <p class="footnote">Sample data · No live monitoring. Ranges are illustrative, not operational
+                        alerting rules.</p>
+                </aside>
+            </div>
+            <footer class="footnote">M7 · Statistical interfaces & visualization · Sample data only</footer>
+        </main>
+    </div>
+    <script src="../js/charts.js"></script>
+    <script src="../js/analysis.js"></script>
+</body>
+
+</html>
