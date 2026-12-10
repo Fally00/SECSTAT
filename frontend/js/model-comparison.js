@@ -231,22 +231,15 @@ function selectModel(modelKey) {
 
 async function loadComparisonData() {
   try {
-    const response = await fetch("/api/analysis/models?predictable=true");
+    const response = await fetch("/api/analysis/models");
     if (!response.ok) return;
 
     const result = await response.json();
-    const models = Array.isArray(result?.data) ? result.data : result?.data?.models;
+    const models = result?.data?.models;
     if (!Array.isArray(models) || models.length === 0) return;
 
-    const linearData = models.find(
-      (m) => m.type === "simple-regression" || m.type === "multiple-regression" || m.key === "linear"
-    );
-    const polyData = models.find(
-      (m) => m.type === "polynomial-regression" || m.key === "polynomial"
-    );
-
-    if (polyData?.id) comparisonState.models[0].id = polyData.id;
-    if (linearData?.id) comparisonState.models[1].id = linearData.id;
+    const linearData = models.find((m) => m.key === "linear" || m.degree === 1);
+    const polyData = models.find((m) => m.key === "polynomial" || m.degree === 2);
 
     if (linearData && polyData) {
       comparisonState.models[0].adjustedR2 = Number(
@@ -271,11 +264,10 @@ async function loadComparisonData() {
 if (useSelectedModelButton) {
   useSelectedModelButton.addEventListener("click", () => {
     try {
-      const selected = getModelByKey(comparisonState.selectedKey);
-      localStorage.setItem("secstat.selectedModel", comparisonState.selectedKey);
-      if (selected?.id != null) {
-        localStorage.setItem("secstat.selectedModelId", String(selected.id));
-      }
+      localStorage.setItem(
+        "secstat.selectedModel",
+        comparisonState.selectedKey
+      );
     } catch {
       // Ignore storage errors in restricted environments.
     }
