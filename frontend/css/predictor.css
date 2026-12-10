@@ -1,0 +1,240 @@
+/* Impact predictor page styles (loaded after pages.css) */
+
+/* ---------- layout: 384px form + result area ---------- */
+
+.predictor-layout {
+  display: grid;
+  grid-template-columns: 384px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.predictor-results {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* three result cards in one row (overrides the 4-column summary grid) */
+.summary-grid.predictor-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* ---------- form card ---------- */
+
+.predictor-form-card .card-header {
+  margin-bottom: 20px;
+}
+
+.card-eyebrow {
+  margin: 0 0 8px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #16835d;
+}
+
+.predictor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #193a30;
+}
+
+.input-group {
+  position: relative;
+}
+
+.form-input {
+  width: 100%;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 110px 0 12px;
+  border: 1px solid #dce7e0;
+  border-radius: 7px;
+  background: #f9faf7;
+  font-family: "Inter", sans-serif;
+  font-size: 15px;
+  color: #193a30;
+}
+
+.form-input:focus {
+  outline: 2px solid #16835d;
+  outline-offset: 1px;
+  background: #ffffff;
+}
+
+.input-unit {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: #667a70;
+  pointer-events: none;
+}
+
+.form-range {
+  width: 100%;
+  margin: 0;
+  accent-color: #16835d;
+  cursor: pointer;
+}
+
+.form-range-limits {
+  display: flex;
+  justify-content: space-between;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  color: #667a70;
+}
+
+.form-error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #e8b65f;
+  border-radius: 8px;
+  background: #fdf5e4;
+  font-size: 13px;
+  color: #7a4b0f;
+}
+
+.form-error[hidden] {
+  display: none;
+}
+
+.button-full {
+  width: 100%;
+  height: 44px;
+  justify-content: center;
+}
+
+.button-full:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* ---------- result cards ---------- */
+
+.summary-card-dark {
+  background: #14513e;
+  border-color: #14513e;
+}
+
+.summary-card-dark .summary-label,
+.summary-card-dark .summary-description {
+  color: #cfe6da;
+}
+
+.summary-card-dark .summary-value {
+  color: #ffffff;
+}
+
+/* server load word, colored by the level the page sets in data-level */
+.summary-value-load[data-level="low"] {
+  color: #16835d;
+}
+
+.summary-value-load[data-level="moderate"] {
+  color: #667a70;
+}
+
+.summary-value-load[data-level="high"] {
+  color: #a8641a;
+}
+
+.summary-value-load[data-level="critical"] {
+  color: #193a30;
+}
+
+/* ---------- chart card ---------- */
+
+.chart-card .card-description {
+  margin: 0 0 12px;
+}
+
+.tag {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #ddf4e9;
+  font-size: 12px;
+  color: #16835d;
+}
+
+.chart-container {
+  width: 100%;
+  min-height: 360px;
+}
+
+/* shows a short message while the chart div is empty */
+.chart-container:empty::before {
+  content: "The chart will appear here.";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 360px;
+  border: 1px dashed #dce7e0;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #667a70;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin: 12px 0 16px;
+  font-size: 12px;
+  color: #667a70;
+}
+
+.chart-legend-accent {
+  color: #16835d;
+}
+
+.callout {
+  padding: 16px;
+  border-radius: 10px;
+  background: #eef8f2;
+}
+
+.callout-title {
+  margin: 0 0 6px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: #16835d;
+}
+
+.callout-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #3f554b;
+}
+
+/* ---------- smaller screens ---------- */
+
+@media (max-width: 1100px) {
+  .predictor-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .summary-grid.predictor-summary {
+    grid-template-columns: 1fr;
+  }
+}
