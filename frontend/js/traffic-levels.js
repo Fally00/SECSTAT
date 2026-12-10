@@ -175,16 +175,38 @@ function renderScenarioPrediction(level, prediction) {
   }
 }
 
+let cachedModel = null;
+
+async function resolvePredictableModel() {
+  if (cachedModel) return cachedModel;
+  const res = await fetch("/api/analysis/models?predictable=true");
+  if (!res.ok) return null;
+  const body = await res.json();
+  const models = Array.isArray(body?.data) ? body.data : [];
+  cachedModel =
+    models.find((m) => m.type === "polynomial-regression") || models[0] || null;
+  return cachedModel;
+}
+
 async function fetchPrediction(inputs) {
   try {
+    const model = await resolvePredictableModel();
+    if (!model?.id) return null;
+
+    const filteredInputs = {};
+    (model.predictors || Object.keys(inputs)).forEach((key) => {
+      if (inputs[key] !== undefined) filteredInputs[key] = inputs[key];
+    });
+
     const response = await fetch("/api/prediction", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "polynomial-regression",
-        inputs,
+        model_id: model.id,
+        inputs: filteredInputs,
+        interval_level: 0.95,
       }),
     });
 
@@ -192,10 +214,15 @@ async function fetchPrediction(inputs) {
     if (!response.ok || !result?.data) return null;
 
     const data = result.data;
-    const predicted = Number(data.predicted_response_time ?? data.prediction);
-    const interval = data.confidence_interval || data.interval || {};
+    const predicted = Number(
+      data.predicted_response_time_ms ?? data.predicted_response_time ?? data.prediction
+    );
+    const interval = data.interval || data.confidence_interval || {};
     const low = Number(interval.lower ?? interval.low);
     const high = Number(interval.upper ?? interval.high);
+    const outside = Array.isArray(data.warnings)
+      ? data.warnings.some((w) => w.code === "extrapolation")
+      : data.in_training_range === false;
 
     if (!Number.isFinite(predicted)) return null;
 
@@ -203,7 +230,7 @@ async function fetchPrediction(inputs) {
       responseTime: predicted,
       intervalLow: Number.isFinite(low) ? low : predicted * 0.85,
       intervalHigh: Number.isFinite(high) ? high : predicted * 1.15,
-      modelNote: data.in_training_range === false
+      modelNote: outside
         ? "Polynomial model · Outside training range"
         : "Polynomial model · Within training range",
     };

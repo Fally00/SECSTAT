@@ -10,7 +10,8 @@
     <link rel="stylesheet" href="../css/pages.css">
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
     <script src="../js/charts.js" defer></script>
-    <script src="../js/analysis.js" defer></script>
+    <script src="../js/api.js" defer></script>
+    <script src="../js/app.js" defer></script>
     <script src="../js/regression.js" defer></script>
   </head>
   <body class="app">
@@ -198,4 +199,27 @@
               </article>
             </div>
 
+            <section class="card chart-card">
+              <header class="card-header card-header-split">
+                <div>
+                  <h2 class="card-title" id="fit-chart-title">Polynomial response-time fit</h2>
+                  <p class="card-description" id="fit-chart-subtitle">Response time (ms) · sim_seed42</p>
+                </div>
+                <span class="badge" id="fit-chart-badge">Polynomial fit</span>
+              </header>
+
+              <div id="fitChart" class="chart-container"></div>
+
+              <div class="callout-box">
+                <p class="card-eyebrow" id="fit-interpretation-eyebrow">A BETTER FIT FOR NONLINEAR TRAFFIC</p>
+                <p class="card-note" id="fit-interpretation-text">
+                  The polynomial model explains the nonlinear trend more closely. Compare validation error, then inspect diagnostics.
+                </p>
+              </div>
+            </section>
+          </section>
+        </div>
+      </main>
+    </div>
+  </body>
 </html>

@@ -230,18 +230,32 @@ if (regressionForm) {
     if (fitModelButton) fitModelButton.disabled = true;
 
     try {
-      const response = await fetch("/api/analysis/regression", {
+      const selectedDataset = window.SECSTATApp?.getSelectedDataset();
+      const datasetId = selectedDataset?.id ?? 1;
+      let analysisType = "multiple-regression";
+      let params = { response: target, predictors };
+
+      if (modelFamily === "polynomial") {
+        analysisType = "polynomial-regression";
+        params = {
+          response: target,
+          predictor: predictors[0],
+          degree,
+          additional_predictors: predictors.slice(1),
+        };
+      } else if (predictors.length === 1) {
+        analysisType = "simple-regression";
+        params = { response: target, predictor: predictors[0] };
+      }
+
+      const response = await fetch(`/api/analysis/${analysisType}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          dataset_name: dataset,
-          target,
-          model_family: modelFamily,
-          degree,
-          predictors,
-          cv_folds: 5,
+          dataset_id: datasetId,
+          params,
         }),
       });
 
@@ -249,17 +263,24 @@ if (regressionForm) {
         throw new Error("Using sample regression values");
       }
 
-      const result = await response.json();
-      const data = result?.data || {};
+      const body = await response.json();
+      const data = body?.data || {};
+      const fit = Array.isArray(data.result?.fit) ? data.result.fit[0] : data.result?.fit || {};
+
+      if (data.model_id != null) {
+        try {
+          localStorage.setItem("secstat.selectedModelId", String(data.model_id));
+        } catch (_e) {}
+      }
 
       updateRegressionUI({
-        dataset,
+        dataset: selectedDataset?.name || dataset,
         modelFamily,
-        folds: Number(data.cv_folds ?? 5),
-        adjustedR2: Number(data.adjusted_r2 ?? (modelFamily === "linear" ? 0.74 : 0.87)),
-        cvRmse: Number(data.cv_rmse ?? (modelFamily === "linear" ? 31.2 : 18.4)),
-        linearRmse: Number(data.linear_rmse ?? 31.2),
-        curve: data.curve || SAMPLE_CURVE,
+        folds: 5,
+        adjustedR2: Number(fit.adj_r_squared ?? (modelFamily === "linear" ? 0.74 : 0.87)),
+        cvRmse: Number(fit.sigma ?? (modelFamily === "linear" ? 31.2 : 18.4)),
+        linearRmse: 31.2,
+        curve: SAMPLE_CURVE,
       });
     } catch {
       updateRegressionUI(buildSampleResult(dataset, modelFamily, degree, predictors.length));
