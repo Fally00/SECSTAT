@@ -167,6 +167,29 @@
             <div class="scenario-response">
               <p class="scenario-response-value" id="scenario-response-value">240.5 ms</p>
               <p class="scenario-response-label">Predicted response time</p>
+              <p class="card-note" id="scenario-interval">95% interval: 205.1–275.9 ms</p>
+              <p class="card-note" id="scenario-model-note">Polynomial model · Within training range</p>
+              <p class="card-note" id="scenario-guidance-note">Watch CPU and bandwidth as traffic moves toward the critical band.</p>
             </div>
+          </aside>
+        </div>
 
+        <section class="card">
+          <header class="card-header">
+            <h2 class="card-title">Load bands</h2>
+            <p class="card-description" id="band-summary">5,000 packets/s falls within the illustrative high-load band.</p>
+          </header>
+          <div class="level-labels">
+            <button class="button load-band" type="button" data-level="low"><span class="load-band-name">Low</span></button>
+            <button class="button load-band" type="button" data-level="moderate"><span class="load-band-name">Moderate</span></button>
+            <button class="button load-band load-band-active" type="button" data-level="high" aria-pressed="true"><span class="load-band-name">High ●</span></button>
+            <button class="button load-band" type="button" data-level="critical"><span class="load-band-name">Critical</span></button>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="../js/api.js" defer></script>
+    <script src="../js/app.js" defer></script>
+    <script src="../js/traffic-levels.js" defer></script>
+  </body>
 </html>

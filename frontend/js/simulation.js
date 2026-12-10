@@ -12,6 +12,10 @@ let previewDescription = document.querySelector("#preview-description");
 let previewTableBody = document.querySelector("#preview-table-body");
 let historyTableBody = document.querySelector("#history-table-body");
 
+const api = window.SECSTATAPI;
+const app = window.SECSTATApp;
+let defaultScenarioMix = { normal: 0.6, elevated: 0.25, ddos_like: 0.15 };
+
 const integerFormat = new Intl.NumberFormat();
 const decimalFormat = new Intl.NumberFormat(undefined, {
   maximumFractionDigits: 1,
@@ -91,6 +95,47 @@ function updateSimulationResults(data) {
 
   renderPreviewRows(rows);
   prependHistoryRow(name, totalRows, seed, "Ready");
+  if (dataset.id != null) {
+    app?.setSelectedDataset(dataset);
+  }
+}
+
+async function loadSimulationConfig() {
+  if (!api) return;
+  try {
+    const cfg = await api.get("/simulation/scenarios");
+    if (cfg?.defaults?.scenario_mix) {
+      defaultScenarioMix = cfg.defaults.scenario_mix;
+    }
+    if (sampleCount && cfg?.limits) {
+      if (cfg.limits.min_rows != null) sampleCount.min = String(cfg.limits.min_rows);
+      if (cfg.limits.max_rows != null) sampleCount.max = String(cfg.limits.max_rows);
+    }
+  } catch (_error) {
+    // Keep default limits and mix when backend is unreachable.
+  }
+}
+
+async function loadSimulationHistory() {
+  if (!api || !historyTableBody) return;
+  try {
+    const list = await api.get("/datasets?source=simulated");
+    if (!Array.isArray(list) || !list.length) return;
+    historyTableBody.textContent = "";
+    list.slice(0, 10).forEach((ds) => {
+      const tr = document.createElement("tr");
+      tr.className = "data-table-row";
+      tr.append(
+        createCell(ds.name || `dataset_${ds.id}`),
+        createCell(integerFormat.format(Number(ds.rows ?? 0))),
+        createCell(ds.simulation?.seed != null ? String(ds.simulation.seed) : "—"),
+        createCell("Ready")
+      );
+      historyTableBody.appendChild(tr);
+    });
+  } catch (_error) {
+    // Keep static fallback history when backend is unreachable.
+  }
 }
 
 if (randomSeed) {
@@ -108,7 +153,7 @@ if (generatorForm) {
 
     const payload = {
       n_rows: nRows,
-      scenario_mix: { normal: 0.6, elevated: 0.25, ddos_like: 0.15 },
+      scenario_mix: defaultScenarioMix,
       seed,
       name,
     };
@@ -117,22 +162,15 @@ if (generatorForm) {
     if (datasetStatusDisplay) datasetStatusDisplay.textContent = "Generating dataset...";
 
     try {
-      const response = await fetch("/api/simulation/generate", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
+      const data = api
+        ? await api.post("/simulation/generate", payload)
+        : (await fetch("/api/simulation/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          }).then((r) => r.json())).data;
 
-      const result = await response.json();
-
-      if (!response.ok) {
-        const message = result?.error?.message || `Request failed (${response.status})`;
-        throw new Error(message);
-      }
-
-      updateSimulationResults(result.data);
+      updateSimulationResults(data);
     } catch (error) {
       if (datasetStatusDisplay) {
         datasetStatusDisplay.textContent = error.message || "Failed to generate dataset";
@@ -142,3 +180,6 @@ if (generatorForm) {
     }
   });
 }
+
+loadSimulationConfig();
+loadSimulationHistory();

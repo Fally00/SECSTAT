@@ -10,7 +10,8 @@
     <link rel="stylesheet" href="../css/pages.css">
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
     <script src="../js/charts.js" defer></script>
-    <script src="../js/analysis.js" defer></script>
+    <script src="../js/api.js" defer></script>
+    <script src="../js/app.js" defer></script>
     <script src="../js/diagnostics.js" defer></script>
   </head>
   <body class="app">
@@ -151,4 +152,27 @@
             </aside>
           </div>
 
+          <div class="content-two">
+            <section class="card">
+              <header class="card-header">
+                <h2 class="card-title">Residual distribution</h2>
+                <p class="card-description">Approximate spread of residual errors around zero</p>
+              </header>
+              <div id="residual-histogram" class="residual-histogram" aria-label="Residual histogram"></div>
+              <div id="qqChart" class="chart-container"></div>
+            </section>
+
+            <section class="card">
+              <header class="card-header">
+                <h2 class="card-title">Diagnostic interpretation</h2>
+              </header>
+              <p class="card-description" id="diag-interp-primary">
+                The polynomial model captures nonlinear response-time behavior better than the linear baseline on this sample.
+              </p>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
 </html>

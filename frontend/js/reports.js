@@ -255,6 +255,10 @@ function downloadBlob(content, filename, mimeType) {
 
 function exportSelectedReport() {
   const report = getSelectedReport();
+  if (report?.downloadUrl) {
+    window.location.href = report.downloadUrl;
+    return;
+  }
   const format = reportFormatSelect?.value || "pdf";
 
   if (format === "pdf" || format === "print") {
@@ -281,16 +285,30 @@ async function createReport() {
 
   if (createReportButton) createReportButton.disabled = true;
 
+  let createdReport = null;
   try {
-    await fetch("/api/reports", {
+    let runIds = [1];
+    const runsRes = await fetch("/api/analysis/runs?limit=1");
+    if (runsRes.ok) {
+      const runsBody = await runsRes.json();
+      const firstRun = Array.isArray(runsBody?.data) ? runsBody.data[0] : null;
+      if (firstRun?.id != null) runIds = [firstRun.id];
+    }
+
+    const format = reportFormatSelect?.value === "markdown" ? "markdown" : "html";
+    const res = await fetch("/api/reports", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         title: newTitle,
-        run_ids: [1],
-        format: "html",
+        run_ids: runIds,
+        format,
       }),
     });
+    if (res.ok) {
+      const body = await res.json();
+      createdReport = body?.data || null;
+    }
   } catch {
     // Offline/static fallback: still add the local preview snapshot below.
   } finally {
@@ -298,8 +316,9 @@ async function createReport() {
   }
 
   const newReport = {
-    id: `custom-report-${customReportCount}`,
-    title: newTitle,
+    id: createdReport?.id != null ? String(createdReport.id) : `custom-report-${customReportCount}`,
+    title: createdReport?.title || newTitle,
+    downloadUrl: createdReport?.download_url || null,
     metaPrimary: "Snapshot · sim_seed42",
     metaSecondary: "Polynomial · Generated in session",
     tag: `SAMPLE ANALYSIS  /  ${indexNumber}`,
@@ -339,6 +358,42 @@ if (createReportButton) {
   createReportButton.addEventListener("click", createReport);
 }
 
+async function loadSavedReports() {
+  try {
+    const res = await fetch("/api/reports");
+    if (!res.ok) return;
+    const body = await res.json();
+    const list = Array.isArray(body?.data) ? body.data : [];
+    if (!list.length) return;
+    const mapped = list.map((item, idx) => ({
+      id: String(item.id),
+      title: item.title || `Report #${item.id}`,
+      downloadUrl: item.download_url || `/api/reports/${item.id}/download`,
+      metaPrimary: `${(item.format || "html").toUpperCase()} · Saved report`,
+      metaSecondary: item.created_at ? item.created_at.slice(0, 10) : "Ready to download",
+      tag: `SAVED REPORT  /  ${String(idx + 1).padStart(2, "0")}`,
+      subtitle: `Runs: ${(item.run_ids || []).join(", ") || "—"}`,
+      metrics: [
+        { label: "Format", value: (item.format || "html").toUpperCase() },
+        { label: "Status", value: item.status || "ready" },
+        { label: "Runs", value: String((item.run_ids || []).length) },
+      ],
+      summary: "Generated server-side report ready for download.",
+      findings: ["Click Export selected to download the generated file."],
+      noteTitle: "Download source",
+      noteText: item.download_url || `/api/reports/${item.id}/download`,
+    }));
+    reports = [...mapped, ...SAMPLE_REPORTS];
+    selectedReportId = reports[0].id;
+    updateReportCount();
+    renderReportList();
+    renderReportPreview(getSelectedReport());
+  } catch (_e) {
+    // Keep sample reports when backend is unavailable.
+  }
+}
+
 updateReportCount();
 renderReportList();
 renderReportPreview(getSelectedReport());
+loadSavedReports();
