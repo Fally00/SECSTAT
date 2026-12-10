@@ -1,4 +1,136 @@
-/* Impact predictor page styles (loaded after pages.css) */
+/* Impact predictor page styles */
+
+/* ---------- base ---------- */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body.app {
+  background: #f7f8f4;
+  color: #193a30;
+  font-family: "Inter", sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+}
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; margin: 0; padding: 0; }
+p, h1, h2 { margin: 0; }
+
+/* ---------- layout ---------- */
+.app-layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0;
+  width: 224px;
+  display: flex; flex-direction: column;
+  padding: 24px 18px;
+  background: #14513e;
+  color: #ffffff;
+  overflow-y: auto;
+}
+.brand { display: block; margin-bottom: 28px; }
+.brand-name {
+  display: block;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 20px; font-weight: 700; line-height: 1.1;
+}
+.brand-tagline {
+  display: block; margin-top: 8px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8px; letter-spacing: 0.04em; color: #cfe6da;
+}
+.navigation-heading { margin-bottom: 10px; font-size: 10px; letter-spacing: 0.04em; color: #cfe6da; }
+.navigation-list { display: flex; flex-direction: column; gap: 4px; }
+.navigation-link {
+  display: flex; align-items: center;
+  height: 44px; padding: 0 14px;
+  border-radius: 8px;
+  font-size: 13px; color: #e6f2ec;
+}
+.navigation-link:hover { background: rgba(255, 255, 255, 0.08); }
+.navigation-link-active { background: #ddf4e9; color: #14513e; font-weight: 500; }
+.navigation-link-active:hover { background: #ddf4e9; }
+
+.sidebar-footer { margin-top: auto; padding-top: 24px; }
+.project-card {
+  padding: 14px; margin-bottom: 14px;
+  border-radius: 10px; background: #0f3d2f;
+}
+.project-label { font-size: 9px; letter-spacing: 0.04em; color: #cfe6da; }
+.project-title { margin: 6px 0 4px; font-size: 13px; font-weight: 500; }
+.project-description { font-size: 10px; color: #cfe6da; }
+.sidebar-copyright { font-size: 10px; color: #cfe6da; }
+
+.workspace { flex: 1; min-width: 0; margin-left: 224px; padding: 24px 32px 40px; }
+
+.workspace-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 40px;
+}
+.workspace-breadcrumb {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px; letter-spacing: 0.03em; color: #667a70;
+}
+.workspace-account { display: flex; gap: 10px; }
+.environment-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 32px; padding: 0 14px;
+  border-radius: 8px; background: #ddf4e9;
+  font-size: 11px; color: #14513e;
+}
+.environment-indicator { font-size: 9px; }
+.account-button {
+  height: 32px; padding: 0 14px;
+  border: 0; border-radius: 8px;
+  background: #e9eee9; color: #193a30;
+  font-family: "IBM Plex Mono", monospace; font-size: 11px;
+  cursor: pointer;
+}
+
+.page-heading { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
+.page-title {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 34px; font-weight: 700; color: #193a30;
+}
+.page-description { margin-top: 6px; font-size: 13px; color: #667a70; }
+
+/* ---------- cards and buttons ---------- */
+.card {
+  padding: 24px;
+  border: 1px solid #dce7e0; border-radius: 14px;
+  background: #ffffff;
+}
+.card-header { margin-bottom: 8px; }
+.card-header-split { display: flex; justify-content: space-between; align-items: center; }
+.card-title {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 18px; font-weight: 700; color: #193a30;
+}
+.card-description { margin-top: 6px; font-size: 12px; color: #667a70; }
+.card-note { font-size: 12px; color: #667a70; line-height: 1.5; }
+
+.summary-grid { display: grid; gap: 20px; }
+.summary-card { padding: 20px; }
+.summary-label { font-size: 12px; font-weight: 400; color: #667a70; }
+.summary-value {
+  margin: 10px 0 6px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 29px; font-weight: 700; color: #193a30;
+}
+.summary-value-accent { color: #16835d; }
+.summary-description { font-size: 11px; color: #667a70; }
+
+.button {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 40px; padding: 0 18px;
+  border: 1px solid #dce7e0; border-radius: 8px;
+  background: #ffffff; color: #193a30;
+  font-family: "Inter", sans-serif; font-size: 13px; font-weight: 600;
+  cursor: pointer;
+}
+.button-primary { background: #16835d; border-color: #16835d; color: #ffffff; }
+.button-primary:hover { background: #136f4f; }
+
+/* ---------- impact predictor page ---------- */
 
 /* ---------- layout: 384px form + result area ---------- */
 
