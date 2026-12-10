@@ -155,42 +155,26 @@ async function loadDiagnosticsData(modelKey) {
   updateDiagnosticsUI(fallbackState);
 
   try {
-    let modelId = Number(localStorage.getItem("secstat.selectedModelId"));
-    if (!Number.isFinite(modelId) || modelId < 1) {
-      const modelsRes = await fetch("/api/analysis/models?predictable=true");
-      if (modelsRes.ok) {
-        const modelsBody = await modelsRes.json();
-        const models = Array.isArray(modelsBody?.data) ? modelsBody.data : [];
-        const match =
-          models.find((m) => (isLinear ? m.type !== "polynomial-regression" : m.type === "polynomial-regression")) ||
-          models[0];
-        if (match?.id) modelId = Number(match.id);
-      }
-    }
-    if (!Number.isFinite(modelId) || modelId < 1) return;
-
-    const response = await fetch("/api/analysis/diagnostics", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ params: { model_id: modelId } }),
-    });
+    const response = await fetch(`/api/analysis/diagnostics?model=${encodeURIComponent(modelKey)}`);
     if (!response.ok) return;
 
-    const body = await response.json();
-    const resRows = Array.isArray(body?.data?.result?.residuals) ? body.data.result.residuals : [];
-    if (!resRows.length) return;
+    const result = await response.json();
+    const data = result?.data;
+    if (!data) return;
 
     updateDiagnosticsUI({
       modelKey,
-      degree: fallbackState.degree,
-      datasetName: window.SECSTATApp?.getSelectedDataset()?.name || fallbackState.datasetName,
-      adjustedR2: fallbackState.adjustedR2,
-      cvRmse: fallbackState.cvRmse,
-      observations: resRows.length,
-      histogramHeights: fallbackState.histogramHeights,
+      degree: Number(data.degree ?? fallbackState.degree),
+      datasetName: data.dataset_name || fallbackState.datasetName,
+      adjustedR2: Number(data.adjusted_r2 ?? fallbackState.adjustedR2),
+      cvRmse: Number(data.cv_rmse ?? fallbackState.cvRmse),
+      observations: Number(data.observations ?? fallbackState.observations),
+      histogramHeights: Array.isArray(data.histogram_heights)
+        ? data.histogram_heights
+        : fallbackState.histogramHeights,
       charts: {
-        fitted: resRows.map((r) => Number(r.fitted ?? 0)),
-        residual: resRows.map((r) => Number(r.residual ?? 0)),
+        fitted: Array.isArray(data.fitted) ? data.fitted : SAMPLE_RESIDUALS.fitted,
+        residual: Array.isArray(data.residuals) ? data.residuals : SAMPLE_RESIDUALS.residual,
         qqTheoretical: SAMPLE_RESIDUALS.qqTheoretical,
         qqSample: SAMPLE_RESIDUALS.qqSample,
       },
