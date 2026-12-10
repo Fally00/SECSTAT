@@ -1,1 +1,87 @@
-/* Global base styles, typography, color palette variables, and shared UI component styling. */
+/* SECSTAT shared theme, design tokens, and browser reset. */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  color-scheme: light;
+  --pine: #14513e;
+  --pine-dark: #0f3d2f;
+  --ink: #193a30;
+  --emerald: #16835d;
+  --emerald-dark: #136f4f;
+  --canvas: #f7f8f4;
+  --surface: #ffffff;
+  --sage: #667a70;
+  --border: #dce7e0;
+  --mint: #ddf4e9;
+  --mint-soft: #eef8f2;
+  --gold: #e8b65f;
+  --red: #b94b43;
+  --shadow: 0 8px 24px rgba(25, 58, 48, .055);
+  font-family: Inter, 'DM Sans', sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: Inter, 'DM Sans', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+p,
+h1,
+h2,
+h3,
+h4 {
+  margin-top: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}

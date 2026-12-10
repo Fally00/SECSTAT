@@ -1,894 +1,232 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MODERN REGRESSION - Impact predictor</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
-    <style>
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-body.app {
-  background: #f7f8f4;
-  color: #193a30;
-  font-family: "Inter", sans-serif;
-  font-size: 13px;
-  line-height: 1.45;
-}
-a { color: inherit; text-decoration: none; }
-ul { list-style: none; margin: 0; padding: 0; }
-p, h1, h2 { margin: 0; }
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>MODERN REGRESSION - Impact predictor</title>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="../css/style.css">
+      <link rel="stylesheet" href="../css/layout.css">
+      <link rel="stylesheet" href="../css/pages.css">
+      <link rel="stylesheet" href="../css/predictor.css">
+  </head>
+  <body class="app">
+    <div class="app-layout">
+      <aside class="sidebar">
+        <a class="brand" href="../index.html">
+          <span class="brand-name">MODERN<br>REGRESSION</span>
+          <span class="brand-tagline">MODEL. UNDERSTAND. PREDICT.</span>
+        </a>
 
-/* ---------- layout ---------- */
-.app-layout { display: flex; min-height: 100vh; }
+        <nav class="navigation">
+          <p class="navigation-heading">WORKSPACE</p>
 
-.sidebar {
-  position: fixed; top: 0; left: 0; bottom: 0;
-  width: 224px;
-  display: flex; flex-direction: column;
-  padding: 24px 18px;
-  background: #14513e;
-  color: #ffffff;
-  overflow-y: auto;
-}
-.brand { display: block; margin-bottom: 28px; }
-.brand-name {
-  display: block;
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 20px; font-weight: 700; line-height: 1.1;
-}
-.brand-tagline {
-  display: block; margin-top: 8px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 8px; letter-spacing: 0.04em; color: #cfe6da;
-}
-.navigation-heading { margin-bottom: 10px; font-size: 10px; letter-spacing: 0.04em; color: #cfe6da; }
-.navigation-list { display: flex; flex-direction: column; gap: 4px; }
-.navigation-link {
-  display: flex; align-items: center;
-  height: 44px; padding: 0 14px;
-  border-radius: 8px;
-  font-size: 13px; color: #e6f2ec;
-}
-.navigation-link:hover { background: rgba(255, 255, 255, 0.08); }
-.navigation-link-active { background: #ddf4e9; color: #14513e; font-weight: 500; }
-.navigation-link-active:hover { background: #ddf4e9; }
+          <ul class="navigation-list">
+            <li class="navigation-item">
+              <a class="navigation-link" href="../index.html">Dashboard</a>
+            </li>
+            <li class="navigation-item">
+              <a class="navigation-link navigation-link-active" href="predictor.html">
+                Impact predictor
+              </a>
+            </li>
+            <li class="navigation-item">
+              <a class="navigation-link" href="simulation.html">
+                Simulation lab
+              </a>
+            </li>
+            <li class="navigation-item">
+              <a class="navigation-link" href="datasets.html">
+                Datasets
+              </a>
+            </li>
+            <li class="navigation-item">
+              <a class="navigation-link" href="regression.html">
+                Regression lab
+              </a>
+            </li>
+            <li class="navigation-item">
+              <a class="navigation-link" href="traffic-levels.html">
+                Traffic levels
+              </a>
+            </li>
+            <li class="navigation-item">
+              <a class="navigation-link" href="diagnostics.html">Diagnostics</a>
+            </li>
+            <li class="navigation-item">
+              <a class="navigation-link" href="model-comparison.html">
+                Model comparison
+              </a>
+            </li>
+            <li class="navigation-item">
+              <a class="navigation-link" href="reports.html">Reports</a>
+            </li>
+          </ul>
+        </nav>
 
-.sidebar-footer { margin-top: auto; padding-top: 24px; }
-.project-card {
-  padding: 14px; margin-bottom: 14px;
-  border-radius: 10px; background: #0f3d2f;
-}
-.project-label { font-size: 9px; letter-spacing: 0.04em; color: #cfe6da; }
-.project-title { margin: 6px 0 4px; font-size: 13px; font-weight: 500; }
-.project-description { font-size: 10px; color: #cfe6da; }
-.sidebar-copyright { font-size: 10px; color: #cfe6da; }
+        <footer class="sidebar-footer">
+          <div class="project-card">
+            <p class="project-label">ACADEMIC PROJECT</p>
+            <p class="project-title">DDoS impact prediction</p>
+            <p class="project-description">Sample data · Not live traffic</p>
+          </div>
 
-.workspace { flex: 1; min-width: 0; margin-left: 224px; padding: 24px 32px 40px; }
+          <p class="sidebar-copyright">Modern Regression / 2026</p>
+        </footer>
+      </aside>
 
-.workspace-header {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: 40px;
-}
-.workspace-breadcrumb {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 10px; letter-spacing: 0.03em; color: #667a70;
-}
-.workspace-account { display: flex; gap: 10px; }
-.environment-badge {
-  display: inline-flex; align-items: center; gap: 8px;
-  height: 32px; padding: 0 14px;
-  border-radius: 8px; background: #ddf4e9;
-  font-size: 11px; color: #14513e;
-}
-.environment-indicator { font-size: 9px; }
-.account-button {
-  height: 32px; padding: 0 14px;
-  border: 0; border-radius: 8px;
-  background: #e9eee9; color: #193a30;
-  font-family: "IBM Plex Mono", monospace; font-size: 11px;
-  cursor: pointer;
-}
-
-.page-heading { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
-.page-title {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 34px; font-weight: 700; color: #193a30;
-}
-.page-description { margin-top: 6px; font-size: 13px; color: #667a70; }
-
-/* ---------- cards and buttons ---------- */
-.card {
-  padding: 24px;
-  border: 1px solid #dce7e0; border-radius: 14px;
-  background: #ffffff;
-}
-.card-header { margin-bottom: 8px; }
-.card-header-split { display: flex; justify-content: space-between; align-items: center; }
-.card-title {
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 18px; font-weight: 700; color: #193a30;
-}
-.card-description { margin-top: 6px; font-size: 12px; color: #667a70; }
-.card-note { font-size: 12px; color: #667a70; line-height: 1.5; }
-
-.summary-grid { display: grid; gap: 20px; }
-.summary-card { padding: 20px; }
-.summary-label { font-size: 12px; font-weight: 400; color: #667a70; }
-.summary-value {
-  margin: 10px 0 6px;
-  font-family: "Space Grotesk", sans-serif;
-  font-size: 29px; font-weight: 700; color: #193a30;
-}
-.summary-value-accent { color: #16835d; }
-.summary-description { font-size: 11px; color: #667a70; }
-
-.button {
-  display: inline-flex; align-items: center; gap: 8px;
-  height: 40px; padding: 0 18px;
-  border: 1px solid #dce7e0; border-radius: 8px;
-  background: #ffffff; color: #193a30;
-  font-family: "Inter", sans-serif; font-size: 13px; font-weight: 600;
-  cursor: pointer;
-}
-.button-primary { background: #16835d; border-color: #16835d; color: #ffffff; }
-.button-primary:hover { background: #136f4f; }
-
-/* ---------- impact predictor page ---------- */
-/* ==========================================================
-   Impact predictor page
-   Paste this at the END of frontend/css/pages.css
-   Colors and sizes come from the design reference PDF.
-   ========================================================== */
-
-/* ---------- layout: 384px form + result area ---------- */
-
-.predictor-layout {
-  display: grid;
-  grid-template-columns: 384px minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-
-.predictor-results {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  min-width: 0;
-}
-
-/* three result cards in one row (overrides the 4-column summary grid) */
-.summary-grid.predictor-summary {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-/* ---------- form card ---------- */
-
-.predictor-form-card .card-header {
-  margin-bottom: 20px;
-}
-
-.card-eyebrow {
-  margin: 0 0 8px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  color: #16835d;
-}
-
-.predictor-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.form-field {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.form-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: #193a30;
-}
-
-.input-group {
-  position: relative;
-}
-
-.form-input {
-  width: 100%;
-  height: 40px;
-  box-sizing: border-box;
-  padding: 0 110px 0 12px;
-  border: 1px solid #dce7e0;
-  border-radius: 7px;
-  background: #f9faf7;
-  font-family: "Inter", sans-serif;
-  font-size: 15px;
-  color: #193a30;
-}
-
-.form-input:focus {
-  outline: 2px solid #16835d;
-  outline-offset: 1px;
-  background: #ffffff;
-}
-
-.input-unit {
-  position: absolute;
-  top: 50%;
-  right: 12px;
-  transform: translateY(-50%);
-  font-size: 12px;
-  color: #667a70;
-  pointer-events: none;
-}
-
-.form-range {
-  width: 100%;
-  margin: 0;
-  accent-color: #16835d;
-  cursor: pointer;
-}
-
-.form-range-limits {
-  display: flex;
-  justify-content: space-between;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 10px;
-  color: #667a70;
-}
-
-.form-error {
-  margin: 0;
-  padding: 10px 12px;
-  border: 1px solid #e8b65f;
-  border-radius: 8px;
-  background: #fdf5e4;
-  font-size: 13px;
-  color: #7a4b0f;
-}
-
-.form-error[hidden] {
-  display: none;
-}
-
-.button-full {
-  width: 100%;
-  height: 44px;
-  justify-content: center;
-}
-
-.button-full:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-/* ---------- result cards ---------- */
-
-.summary-card-dark {
-  background: #14513e;
-  border-color: #14513e;
-}
-
-.summary-card-dark .summary-label,
-.summary-card-dark .summary-description {
-  color: #cfe6da;
-}
-
-.summary-card-dark .summary-value {
-  color: #ffffff;
-}
-
-/* server load word, colored by the level the page sets in data-level */
-.summary-value-load[data-level="low"] {
-  color: #16835d;
-}
-
-.summary-value-load[data-level="moderate"] {
-  color: #667a70;
-}
-
-.summary-value-load[data-level="high"] {
-  color: #a8641a;
-}
-
-.summary-value-load[data-level="critical"] {
-  color: #193a30;
-}
-
-/* ---------- chart card ---------- */
-
-.chart-card .card-description {
-  margin: 0 0 12px;
-}
-
-.tag {
-  padding: 4px 10px;
-  border-radius: 6px;
-  background: #ddf4e9;
-  font-size: 12px;
-  color: #16835d;
-}
-
-.chart-container {
-  width: 100%;
-  min-height: 360px;
-}
-
-/* shows a short message while the chart div is empty */
-.chart-container:empty::before {
-  content: "The chart will appear here.";
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 360px;
-  border: 1px dashed #dce7e0;
-  border-radius: 10px;
-  font-size: 13px;
-  color: #667a70;
-}
-
-.chart-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  margin: 12px 0 16px;
-  font-size: 12px;
-  color: #667a70;
-}
-
-.chart-legend-accent {
-  color: #16835d;
-}
-
-.callout {
-  padding: 16px;
-  border-radius: 10px;
-  background: #eef8f2;
-}
-
-.callout-title {
-  margin: 0 0 6px;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 11px;
-  letter-spacing: 0.03em;
-  color: #16835d;
-}
-
-.callout-text {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.45;
-  color: #3f554b;
-}
-
-/* ---------- smaller screens ---------- */
-
-@media (max-width: 1100px) {
-  .predictor-layout {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 700px) {
-  .summary-grid.predictor-summary {
-    grid-template-columns: 1fr;
-  }
-}
-</style>
-</head>
-<body class="app">
-  <div class="app-layout">
-    <aside class="sidebar">
-      <a class="brand" href="index.html">
-        <span class="brand-name">MODERN<br>REGRESSION</span>
-        <span class="brand-tagline">MODEL. UNDERSTAND. PREDICT.</span>
-      </a>
-
-      <nav class="navigation">
-        <p class="navigation-heading">WORKSPACE</p>
-
-        <ul class="navigation-list">
-          <li class="navigation-item">
-            <a class="navigation-link" href="index.html">Dashboard</a>
-          </li>
-          <li class="navigation-item">
-            <a class="navigation-link navigation-link-active" href="predictor.html">
-              Impact predictor
-            </a>
-          </li>
-          <li class="navigation-item">
-            <a class="navigation-link" href="simulation.html">
-              Simulation lab
-            </a>
-          </li>
-          <li class="navigation-item">
-            <a class="navigation-link" href="datasets.html">
-              Datasets
-            </a>
-          </li>
-          <li class="navigation-item">
-            <a class="navigation-link" href="regression.html">
-              Regression lab
-            </a>
-          </li>
-          <li class="navigation-item">
-            <a class="navigation-link" href="traffic-levels.html">
-              Traffic levels
-            </a>
-          </li>
-          <li class="navigation-item">
-            <a class="navigation-link" href="diagnostics.html">Diagnostics</a>
-          </li>
-          <li class="navigation-item">
-            <a class="navigation-link" href="model-comparison.html">
-              Model comparison
-            </a>
-          </li>
-          <li class="navigation-item">
-            <a class="navigation-link" href="reports.html">Reports</a>
-          </li>
-        </ul>
-      </nav>
-
-      <footer class="sidebar-footer">
-        <div class="project-card">
-          <p class="project-label">ACADEMIC PROJECT</p>
-          <p class="project-title">DDoS impact prediction</p>
-          <p class="project-description">Sample data · Not live traffic</p>
-        </div>
-
-        <p class="sidebar-copyright">Modern Regression / 2026</p>
-      </footer>
-    </aside>
-
-    <main class="workspace">
-      <header class="workspace-header">
-        <p class="workspace-breadcrumb">
-          PROJECT WORKSPACE / RESPONSE-TIME ANALYSIS
-        </p>
-
-        <div class="workspace-account">
-          <span class="environment-badge">
-            <span class="environment-indicator" aria-hidden="true">●</span>
-            Sample environment
-          </span>
-
-          <button class="account-button" id="account-button">
-            MR / Researcher
-          </button>
-        </div>
-      </header>
-
-      <section class="page-heading">
-        <div class="page-heading-content">
-          <h1 class="page-title" id="page-title">Impact predictor</h1>
-          <p class="page-description">
-            Explore how network traffic changes server response time.
+      <main class="workspace">
+        <header class="workspace-header">
+          <p class="workspace-breadcrumb">
+            PROJECT WORKSPACE / RESPONSE-TIME ANALYSIS
           </p>
-        </div>
-      </section>
 
-      <div class="predictor-layout">
-        <!-- Left: the form -->
-        <section class="card predictor-form-card">
-          <header class="card-header">
-            <p class="card-eyebrow">01 / SET YOUR SCENARIO</p>
-            <h2 class="card-title" id="form-title">Traffic conditions</h2>
-            <p class="card-description">Adjust each input to explore the impact.</p>
-          </header>
+          <div class="workspace-account">
+            <span class="environment-badge">
+              <span class="environment-indicator" aria-hidden="true">●</span>
+              Sample environment
+            </span>
 
-          <div class="predictor-form" id="predictor-form">
-            <div class="form-field">
-              <label class="form-label" for="packet-rate">Packet rate</label>
-              <div class="input-group">
-                <input class="form-input" type="number" id="packet-rate" name="Packet_Rate" value="5000" min="500" max="10000" step="100">
-                <span class="input-unit">packets / s</span>
-              </div>
-              <input class="form-range" type="range" id="packet-rate-range" min="500" max="10000" step="100" value="5000" aria-label="Packet rate slider">
-              <div class="form-range-limits">
-                <span>500</span>
-                <span>10,000</span>
-              </div>
-            </div>
-
-            <div class="form-field">
-              <label class="form-label" for="bandwidth">Bandwidth</label>
-              <div class="input-group">
-                <input class="form-input" type="number" id="bandwidth" name="Bandwidth" value="70" min="10" max="100" step="1">
-                <span class="input-unit">% utilization</span>
-              </div>
-              <input class="form-range" type="range" id="bandwidth-range" min="10" max="100" step="1" value="70" aria-label="Bandwidth slider">
-              <div class="form-range-limits">
-                <span>10%</span>
-                <span>100%</span>
-              </div>
-            </div>
-
-            <div class="form-field">
-              <label class="form-label" for="active-connections">Active connections</label>
-              <div class="input-group">
-                <input class="form-input" type="number" id="active-connections" name="Active_Connections" value="1200" min="100" max="2500" step="50">
-                <span class="input-unit">concurrent</span>
-              </div>
-              <input class="form-range" type="range" id="active-connections-range" min="100" max="2500" step="50" value="1200" aria-label="Active connections slider">
-              <div class="form-range-limits">
-                <span>100</span>
-                <span>2,500</span>
-              </div>
-            </div>
-
-            <div class="form-field">
-              <label class="form-label" for="cpu-usage">CPU usage</label>
-              <div class="input-group">
-                <input class="form-input" type="number" id="cpu-usage" name="CPU_Usage" value="65" min="10" max="95" step="1">
-                <span class="input-unit">% utilization</span>
-              </div>
-              <input class="form-range" type="range" id="cpu-usage-range" min="10" max="95" step="1" value="65" aria-label="CPU usage slider">
-              <div class="form-range-limits">
-                <span>10%</span>
-                <span>95%</span>
-              </div>
-            </div>
-
-            <p class="form-error" id="form-error" role="alert" hidden></p>
-
-            <button class="button button-primary button-full" id="predict-button" type="button">
-              Predict impact <span aria-hidden="true">→</span>
+            <button class="account-button" id="account-button">
+              MR / Researcher
             </button>
+          </div>
+        </header>
 
-            <p class="card-note" id="form-note">
-              Loading model…
+        <section class="page-heading">
+          <div class="page-heading-content">
+            <h1 class="page-title" id="page-title">Impact predictor</h1>
+            <p class="page-description">
+              Explore how network traffic changes server response time.
             </p>
           </div>
         </section>
 
-        <!-- Right: results and chart -->
-        <div class="predictor-results">
-          <section class="summary-grid predictor-summary">
-            <article class="card summary-card summary-card-dark">
-              <h2 class="summary-label">Predicted response</h2>
-              <p class="summary-value" id="result-value">—</p>
-              <p class="summary-description" id="result-interval">
-                95% interval: —
-              </p>
-            </article>
-
-            <article class="card summary-card">
-              <h2 class="summary-label">Server load</h2>
-              <p class="summary-value summary-value-load" id="result-load">—</p>
-              <p class="summary-description">Illustrative load band</p>
-            </article>
-
-            <article class="card summary-card">
-              <h2 class="summary-label">Model used</h2>
-              <p class="summary-value summary-value-accent" id="result-model">—</p>
-              <p class="summary-description" id="result-range-note">
-                Run a prediction to check
-              </p>
-            </article>
-          </section>
-
-          <section class="card chart-card">
-            <header class="card-header card-header-split">
-              <h2 class="card-title" id="chart-title">Your scenario, in context</h2>
-              <span class="tag" id="chart-tag">—</span>
+        <div class="predictor-layout">
+          <!-- Left: the form -->
+          <section class="card predictor-form-card">
+            <header class="card-header">
+              <p class="card-eyebrow">01 / SET YOUR SCENARIO</p>
+              <h2 class="card-title" id="form-title">Traffic conditions</h2>
+              <p class="card-description">Adjust each input to explore the impact.</p>
             </header>
-            <p class="card-description">Response time (ms)</p>
 
-            <!-- Empty on purpose. charts.js (Nabila) will draw the Plotly chart inside this div -->
-            <div class="chart-container" id="predictor-chart"></div>
+            <div class="predictor-form" id="predictor-form">
+              <div class="form-field">
+                <label class="form-label" for="packet-rate">Packet rate</label>
+                <div class="input-group">
+                  <input class="form-input" type="number" id="packet-rate" name="Packet_Rate" value="5000" min="500" max="10000" step="100">
+                  <span class="input-unit">packets / s</span>
+                </div>
+                <input class="form-range" type="range" id="packet-rate-range" min="500" max="10000" step="100" value="5000" aria-label="Packet rate slider">
+                <div class="form-range-limits">
+                  <span>500</span>
+                  <span>10,000</span>
+                </div>
+              </div>
 
-            <div class="callout" id="chart-callout">
-              <p class="callout-title" id="callout-title">YOUR INPUT</p>
-              <p class="callout-text" id="callout-text">
-                Set your inputs and press Predict impact to see the result.
+              <div class="form-field">
+                <label class="form-label" for="bandwidth">Bandwidth</label>
+                <div class="input-group">
+                  <input class="form-input" type="number" id="bandwidth" name="Bandwidth" value="70" min="10" max="100" step="1">
+                  <span class="input-unit">% utilization</span>
+                </div>
+                <input class="form-range" type="range" id="bandwidth-range" min="10" max="100" step="1" value="70" aria-label="Bandwidth slider">
+                <div class="form-range-limits">
+                  <span>10%</span>
+                  <span>100%</span>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="active-connections">Active connections</label>
+                <div class="input-group">
+                  <input class="form-input" type="number" id="active-connections" name="Active_Connections" value="1200" min="100" max="2500" step="50">
+                  <span class="input-unit">concurrent</span>
+                </div>
+                <input class="form-range" type="range" id="active-connections-range" min="100" max="2500" step="50" value="1200" aria-label="Active connections slider">
+                <div class="form-range-limits">
+                  <span>100</span>
+                  <span>2,500</span>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label" for="cpu-usage">CPU usage</label>
+                <div class="input-group">
+                  <input class="form-input" type="number" id="cpu-usage" name="CPU_Usage" value="65" min="10" max="95" step="1">
+                  <span class="input-unit">% utilization</span>
+                </div>
+                <input class="form-range" type="range" id="cpu-usage-range" min="10" max="95" step="1" value="65" aria-label="CPU usage slider">
+                <div class="form-range-limits">
+                  <span>10%</span>
+                  <span>95%</span>
+                </div>
+              </div>
+
+              <p class="form-error" id="form-error" role="alert" hidden></p>
+
+              <button class="button button-primary button-full" id="predict-button" type="button">
+                Predict impact <span aria-hidden="true">→</span>
+              </button>
+
+              <p class="card-note" id="form-note">
+                Loading model…
               </p>
             </div>
           </section>
+
+          <!-- Right: results and chart -->
+          <div class="predictor-results">
+            <section class="summary-grid predictor-summary">
+              <article class="card summary-card summary-card-dark">
+                <h2 class="summary-label">Predicted response</h2>
+                <p class="summary-value" id="result-value">—</p>
+                <p class="summary-description" id="result-interval">
+                  95% interval: —
+                </p>
+              </article>
+
+              <article class="card summary-card">
+                <h2 class="summary-label">Server load</h2>
+                <p class="summary-value summary-value-load" id="result-load">—</p>
+                <p class="summary-description">Illustrative load band</p>
+              </article>
+
+              <article class="card summary-card">
+                <h2 class="summary-label">Model used</h2>
+                <p class="summary-value summary-value-accent" id="result-model">—</p>
+                <p class="summary-description" id="result-range-note">
+                  Run a prediction to check
+                </p>
+              </article>
+            </section>
+
+            <section class="card chart-card">
+              <header class="card-header card-header-split">
+                <h2 class="card-title" id="chart-title">Your scenario, in context</h2>
+                <span class="tag" id="chart-tag">—</span>
+              </header>
+              <p class="card-description">Response time (ms)</p>
+
+              <!-- Empty on purpose. charts.js (Nabila) will draw the Plotly chart inside this div -->
+              <div class="chart-container" id="predictor-chart"></div>
+
+              <div class="callout" id="chart-callout">
+                <p class="callout-title" id="callout-title">YOUR INPUT</p>
+                <p class="callout-text" id="callout-text">
+                  Set your inputs and press Predict impact to see the result.
+                </p>
+              </div>
+            </section>
+          </div>
         </div>
-      </div>
-    </main>
-  </div>
+      </main>
+    </div>
 
-  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-  <script>
-(function(global){
- const base={paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'DM Sans, sans-serif',color:'#667a70',size:11},margin:{l:48,r:18,t:12,b:45},xaxis:{gridcolor:'#edf2ed',zerolinecolor:'#dce7e0'},yaxis:{gridcolor:'#edf2ed',zerolinecolor:'#dce7e0'},legend:{orientation:'h',y:-.25}};
- function render(id,traces,layout={}){const el=document.getElementById(id);if(!el||!global.Plotly)return;global.Plotly.newPlot(el,traces,{...base,...layout},{responsive:true,displayModeBar:false});}
- function scatterFit(id,points,linear,polynomial){render(id,[{x:points.x,y:points.y,mode:'markers',name:'Observed data',marker:{size:6,color:'#9bb6a6',opacity:.75}},{x:linear.x,y:linear.y,mode:'lines',name:'Linear baseline',line:{color:'#9aa99f',dash:'dash',width:2}},{x:polynomial.x,y:polynomial.y,mode:'lines',name:'Polynomial fit',line:{color:'#16835d',width:3}}],{xaxis:{title:'Packet rate (packets/s)'},yaxis:{title:'Response time (ms)' }});}
- function residuals(id,x,y){render(id,[{x,y,mode:'markers',name:'Residuals',marker:{color:'#16835d',size:7,opacity:.7}},{x:[Math.min(...x),Math.max(...x)],y:[0,0],mode:'lines',name:'Zero line',line:{color:'#e8b65f',dash:'dash',width:2}}],{xaxis:{title:'Fitted response time (ms)'},yaxis:{title:'Residuals (ms)' }});}
- function qq(id,theoretical,sample){render(id,[{x:theoretical,y:sample,mode:'markers',name:'Residual quantiles',marker:{color:'#16835d',size:7}},{x:[-3,3],y:[-3,3],mode:'lines',name:'Reference line',line:{color:'#e8b65f',dash:'dash'}}],{xaxis:{title:'Theoretical quantiles'},yaxis:{title:'Sample quantiles'}});}
- function compare(id,labels,values){render(id,[{x:values,y:labels,type:'bar',orientation:'h',text:values.map(v=>v.toFixed(1)+' ms'),textposition:'outside',marker:{color:['#9bb6a6','#16835d']},hoverinfo:'skip'}],{showlegend:false,xaxis:{title:'CV RMSE (ms)',range:[0,38]},yaxis:{automargin:true},margin:{l:100,r:50,t:10,b:45}});}
- global.SECSTATCharts={render,scatterFit,residuals,qq,compare};
-})(window);
-</script>
-  <script>
-// Impact predictor page
-// Talks to: GET /api/analysis/models, POST /api/prediction, POST /api/prediction/curve
-
-const API = "/api";
-
-// predictor name (as the backend knows it) -> input id on the page
-const FIELDS = {
-  Packet_Rate: "packet-rate",
-  Bandwidth: "bandwidth",
-  Active_Connections: "active-connections",
-  CPU_Usage: "cpu-usage",
-};
-
-const MODEL_NAMES = {
-  "simple-regression": "Simple",
-  "multiple-regression": "Multiple",
-  "polynomial-regression": "Polynomial",
-};
-
-let currentModel = null;
-
-// ---------- small helpers ----------
-
-function $(id) {
-  return document.getElementById(id);
-}
-
-function formatMs(value) {
-  return Number(value).toFixed(1) + " ms";
-}
-
-function capitalize(text) {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-async function request(path, options) {
-  const response = await fetch(API + path, options);
-  const body = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    const error = body && body.error ? body.error : {};
-    const problem = new Error(error.message || "Request failed (" + response.status + ")");
-    problem.fields = error.details ? error.details.fields : null;
-    throw problem;
-  }
-  return body.data;
-}
-
-function postJson(path, payload) {
-  return request(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-}
-
-function showError(message) {
-  const box = $("form-error");
-  box.textContent = message;
-  box.hidden = false;
-}
-
-function clearError() {
-  const box = $("form-error");
-  box.textContent = "";
-  box.hidden = true;
-}
-
-// ---------- inputs and sliders ----------
-
-// keep each number box and its slider showing the same value
-function linkInputs() {
-  Object.values(FIELDS).forEach(function (id) {
-    const number = $(id);
-    const slider = $(id + "-range");
-
-    slider.addEventListener("input", function () {
-      number.value = slider.value;
-    });
-    number.addEventListener("input", function () {
-      slider.value = number.value;
-    });
-  });
-}
-
-// returns the inputs the backend wants, or null if something is out of range
-function readInputs() {
-  const inputs = {};
-  const problems = [];
-
-  currentModel.predictors.forEach(function (name) {
-    const box = $(FIELDS[name]);
-    const value = Number(box.value);
-    const min = Number(box.min);
-    const max = Number(box.max);
-
-    if (box.value === "" || Number.isNaN(value)) {
-      problems.push(name + " needs a number.");
-    } else if (value < min || value > max) {
-      problems.push(name + " must be between " + min + " and " + max + ".");
-    } else {
-      inputs[name] = value;
-    }
-  });
-
-  if (problems.length > 0) {
-    showError(problems.join(" "));
-    return null;
-  }
-  return inputs;
-}
-
-// ---------- showing results ----------
-
-function showPrediction(data, inputs) {
-  const value = data.predicted_response_time_ms;
-  const interval = data.interval;
-  const level = data.load_level.label;
-
-  $("result-value").textContent = formatMs(value);
-  $("result-interval").textContent =
-    Math.round(interval.level * 100) + "% interval: " +
-    interval.lower.toFixed(1) + "–" + interval.upper.toFixed(1) + " ms";
-
-  $("result-load").textContent = capitalize(level);
-  $("result-load").setAttribute("data-level", level);
-
-  // the backend sends an "extrapolation" warning when an input is outside the training range
-  const outside = data.warnings.some(function (w) {
-    return w.code === "extrapolation";
-  });
-  $("result-range-note").textContent = outside ? "Outside training range" : "Within training range";
-  $("form-note").innerHTML = outside
-    ? "Some inputs are outside the training range.<br>Treat this result with care."
-    : "Inputs are within the training range.";
-
-  // text under the chart
-  const rate = inputs.Packet_Rate;
-  if (rate !== undefined) {
-    $("callout-title").textContent =
-      "YOUR INPUT / " + rate.toLocaleString("en-US") + " PACKETS PER SECOND";
-  }
-  $("callout-text").textContent =
-    "The predicted response is " + formatMs(value) +
-    ". Review diagnostics before applying this model to new workloads.";
-}
-
-function showModel(model) {
-  const name = MODEL_NAMES[model.type] || model.type;
-  $("result-model").textContent = name;
-  $("chart-tag").textContent = name + " fit";
-  $("form-note").textContent = "Using " + name + " regression";
-}
-
-// ---------- chart ----------
-
-async function loadChart(inputs, predicted) {
-  const fixed = Object.assign({}, inputs);
-  delete fixed.Packet_Rate; // the curve moves along Packet_Rate, so it is not "fixed"
-
-  try {
-    const curve = await postJson("/prediction/curve", {
-      model_id: currentModel.id,
-      predictor: "Packet_Rate",
-      points: 100,
-      fixed: fixed,
-    });
-
-    // if the chart library is missing, say so instead of leaving the box empty
-    if (!window.Plotly || !window.SECSTATCharts) {
-      $("predictor-chart").textContent =
-        "The chart library did not load. Check your internet connection and that charts.js is on the page.";
-      return;
-    }
-
-    // charts.js (Nabila) puts SECSTATCharts on the page
-    if (window.SECSTATCharts) {
-      const observed = curve.observed || [];
-      const line = curve.curve || [];
-
-      const traces = [
-        {
-          x: observed.map(function (p) { return p.x; }),
-          y: observed.map(function (p) { return p.y; }),
-          mode: "markers",
-          name: "Observed data",
-          marker: { size: 6, color: "#9bb6a6", opacity: 0.75 },
-        },
-        {
-          x: line.map(function (p) { return p.x; }),
-          y: line.map(function (p) { return p.fitted; }),
-          mode: "lines",
-          name: MODEL_NAMES[currentModel.type] + " fit",
-          line: { color: "#16835d", width: 3 },
-        },
-        {
-          x: [inputs.Packet_Rate],
-          y: [predicted],
-          mode: "markers",
-          name: "Your input",
-          marker: { size: 12, color: "#e8b65f" },
-        },
-      ];
-
-      window.SECSTATCharts.render("predictor-chart", traces, {
-        xaxis: { title: "Packet rate (packets/s)" },
-        yaxis: { title: "Response time (ms)" },
-      });
-    }
-  } catch (error) {
-    // the numbers above are still correct, so only the chart is left empty
-    console.error("Could not load the chart data:", error.message);
-  }
-}
-
-// ---------- main flow ----------
-
-async function loadModel() {
-  const models = await request("/analysis/models?predictable=true");
-
-  if (!models || models.length === 0) {
-    throw new Error("No fitted model is available yet. Fit one in the Regression lab first.");
-  }
-
-  // use the polynomial model if there is one, otherwise the first model
-  currentModel =
-    models.find(function (m) {
-      return m.type === "polynomial-regression";
-    }) || models[0];
-
-  showModel(currentModel);
-}
-
-async function onPredict() {
-  clearError();
-
-  if (!currentModel) {
-    showError("No model is loaded yet.");
-    return;
-  }
-
-  const inputs = readInputs();
-  if (inputs === null) {
-    return;
-  }
-
-  const button = $("predict-button");
-  button.disabled = true;
-
-  try {
-    const data = await postJson("/prediction", {
-      model_id: currentModel.id,
-      inputs: inputs,
-      interval_level: 0.95,
-    });
-
-    showPrediction(data, inputs);
-    await loadChart(inputs, data.predicted_response_time_ms);
-  } catch (error) {
-    let message = error.message;
-    if (error.fields) {
-      message += " " + Object.values(error.fields).join(" ");
-    }
-    showError(message);
-  } finally {
-    button.disabled = false;
-  }
-}
-
-document.addEventListener("DOMContentLoaded", async function () {
-  linkInputs();
-  $("predict-button").addEventListener("click", onPredict);
-
-  try {
-    await loadModel();
-  } catch (error) {
-    showError(error.message);
-  }
-});
-</script>
-</body>
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <script src="../js/predictor.js"></script>
+  </body>
 </html>

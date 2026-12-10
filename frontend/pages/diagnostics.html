@@ -1,1 +1,106 @@
-<!-- Diagnostics Lab page for inspecting regression assumptions (residuals, normality, heteroscedasticity, VIF, influential points). -->
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Diagnostics · SECSTAT</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/pages.css">
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand"><strong>REGRESSION</strong><span>MODEL. UNDERSTAND. PREDICT.</span></div>
+            <div>
+                <div class="nav-label">WORKSPACE / M7</div>
+                <nav class="nav"><a href="regression.html" class=""><span>▤</span>Regression lab</a><a
+                        href="traffic-levels.html" class=""><span>◫</span>Traffic levels</a><a href="diagnostics.html"
+                        class="active"><span>⌁</span>Diagnostics</a><a href="model-comparison.html"
+                        class=""><span>⇄</span>Model comparison</a><a href="reports.html"
+                        class=""><span>▧</span>Reports</a></nav>
+            </div>
+            <div class="sidebar-foot">ACADEMIC PROJECT<br><strong>DDoS impact prediction</strong><br>Sample data · Not
+                live traffic<br><br>Modern Regression / 2026</div>
+        </aside>
+        <main class="main">
+            <div class="topline"><span>PROJECT WORKSPACE　/　RESPONSE-TIME ANALYSIS</span><span class="status">● Sample
+                    environment</span></div>
+            <header class="page-head">
+                <div class="eyebrow">STATISTICAL INTERFACES & VISUALIZATION</div>
+                <h1>Diagnostics</h1>
+                <p>Look beyond the score. Understand your model’s behavior.</p>
+            </header>
+            <div class="grid metrics">
+                <div class="metric">
+                    <div class="k">Final model</div>
+                    <div class="v" style="font-size:21px">Polynomial</div>
+                    <div class="sub">Degree 2 · sim_seed42</div>
+                </div>
+                <div class="metric">
+                    <div class="k">Adjusted R²</div>
+                    <div class="v">0.87</div>
+                    <div class="sub">Fit on sample dataset</div>
+                </div>
+                <div class="metric">
+                    <div class="k">CV RMSE</div>
+                    <div class="v">18.4 ms</div>
+                    <div class="sub">Cross-validated error</div>
+                </div>
+                <div class="metric">
+                    <div class="k">Observations</div>
+                    <div class="v">1,000</div>
+                    <div class="sub">Illustrative diagnostic view</div>
+                </div>
+            </div>
+            <div class="grid content-two">
+                <section>
+                    <div class="card">
+                        <h2>What the residuals reveal</h2>
+                        <p class="hint">Residuals (ms) · Look for a random spread around zero</p>
+                        <div id="residualChart" class="chart"></div>
+                        <div class="footnote">Residual = observed response time − fitted response time</div>
+                    </div>
+                    <div class="card">
+                        <h2>Normal Q–Q plot</h2>
+                        <p class="hint">Compare sample residual quantiles with theoretical normal quantiles.</p>
+                        <div id="qqChart" class="chart"></div>
+                        <p class="footnote">Illustrative frequencies, not a formal normality test.</p>
+                    </div>
+                </section>
+                <aside>
+                    <div class="card">
+                        <h2>Read the signals</h2>
+                        <p class="hint">Diagnostic interpretation for this sample.</p>
+                        <div class="signal-list">
+                            <div class="signal"><b>Residual pattern</b>
+                                <p>No strong trend is visible in this sample.</p>
+                            </div>
+                            <div class="signal"><b>Variance</b>
+                                <p>Review spread at higher fitted values.</p>
+                            </div>
+                            <div class="signal"><b>Normality</b>
+                                <p>Approximately symmetric in this sample.</p>
+                            </div>
+                            <div class="signal"><b>Influential points</b>
+                                <p>Review extreme observations before use.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="note"><strong>Use diagnostics alongside validation</strong><br>The polynomial model
+                        captures nonlinear response-time behavior better than the linear baseline on this sample. Review
+                        outliers, test on unseen traffic, and monitor model drift before production use.</div>
+                    <p class="footnote">Sample analysis · No automated statistical test implied.</p>
+                </aside>
+            </div>
+            <footer class="footnote">M7 · Statistical interfaces & visualization · Sample data only</footer>
+        </main>
+    </div>
+    <script src="../js/charts.js"></script>
+    <script src="../js/analysis.js"></script>
+</body>
+
+</html>
