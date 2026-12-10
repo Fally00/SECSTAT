@@ -1,4 +1,3 @@
-/* M7 page interactions and sample analysis. Replace SECSTAT_SAMPLE_DATA with the shared M6 dataset/API. */
 (function(){
  const $=id=>document.getElementById(id);
  const sample={
