@@ -1,1 +1,41 @@
-/* Transferred into frontend/css/layout.css and frontend/css/pages.css. */
+/* Impact predictor page layout only. Shared theme and components live elsewhere. */
+
+.predictor-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 384px) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.predictor-results {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.summary-grid.predictor-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.predictor-form-card .card-header {
+  margin-bottom: 20px;
+}
+
+.predictor-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+@media (max-width: 1100px) {
+  .predictor-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .summary-grid.predictor-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

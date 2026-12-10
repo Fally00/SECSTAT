@@ -1,16 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SECSTAT — Traffic levels</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/layout.css">
-  <link rel="stylesheet" href="../css/pages.css">
-  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-  <script src="../js/traffic-levels.js" defer></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Traffic levels · SECSTAT</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/pages.css">
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 </head>
 <body class="app">
   <div class="app-layout">
@@ -172,79 +169,4 @@
               <p class="scenario-response-label">Predicted response time</p>
             </div>
 
-            <p class="scenario-interval" id="scenario-interval">
-              95% interval: 205.1–275.9 ms
-            </p>
-            <p class="scenario-model-note" id="scenario-model-note">
-              Polynomial model · Within training range
-            </p>
-            <p class="scenario-guidance-note" id="scenario-guidance-note">
-              Watch CPU and bandwidth as traffic moves toward the critical band.
-            </p>
-          </aside>
-        </div>
-
-        <div class="traffic-levels-grid">
-          <section class="card band-position-card">
-            <header class="card-header">
-              <h2 class="card-title">Where this scenario sits</h2>
-              <p class="band-summary" id="band-summary">
-                5,000 packets/s falls within the illustrative high-load band.
-              </p>
-            </header>
-
-            <div class="load-bands" role="group" aria-label="Traffic load bands">
-              <button class="load-band load-band-low" type="button" data-level="low">
-                <span class="load-band-name">Low</span>
-                <span class="load-band-range">0–1,999</span>
-              </button>
-
-              <button class="load-band load-band-moderate" type="button" data-level="moderate">
-                <span class="load-band-name">Moderate</span>
-                <span class="load-band-range">2,000–3,999</span>
-              </button>
-
-              <button class="load-band load-band-high load-band-active" type="button" data-level="high" aria-pressed="true">
-                <span class="load-band-name">High ●</span>
-                <span class="load-band-range">4,000–6,999</span>
-              </button>
-
-              <button class="load-band load-band-critical" type="button" data-level="critical">
-                <span class="load-band-name">Critical</span>
-                <span class="load-band-range">7,000+</span>
-              </button>
-            </div>
-
-            <p class="band-footnote">
-              Ranges are illustrative, not operational alerting rules.
-            </p>
-          </section>
-
-          <aside class="card guidance-card">
-            <h2 class="card-title guidance-title">Before setting production limits</h2>
-
-            <ol class="guidance-list">
-              <li class="guidance-item">
-                <span class="guidance-index">01</span>
-                <span class="guidance-text">Validate thresholds with your workload.</span>
-              </li>
-              <li class="guidance-item">
-                <span class="guidance-index">02</span>
-                <span class="guidance-text">Review latency alongside resource use.</span>
-              </li>
-              <li class="guidance-item">
-                <span class="guidance-index">03</span>
-                <span class="guidance-text">Refit when traffic patterns change.</span>
-              </li>
-            </ol>
-
-            <p class="guidance-footnote">SAMPLE DATA · NO LIVE MONITORING</p>
-          </aside>
-        </div>
-      </div>
-    </main>
-  </div>
-  <script src="../js/charts.js"></script>
-  <script src="../js/analysis.js"></script>
-</body>
 </html>

@@ -1,12 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SECSTAT — Regression lab</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Regression lab · SECSTAT</title>
+    <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/layout.css">
     <link rel="stylesheet" href="../css/pages.css">
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
@@ -199,43 +198,4 @@
               </article>
             </div>
 
-            <section class="card chart-card regression-chart-card">
-              <header class="card-header card-header-split">
-                <h2 class="card-title" id="fit-chart-title">Polynomial response-time fit</h2>
-                <span class="badge badge-accent" id="fit-chart-badge">Polynomial fit</span>
-              </header>
-
-              <p class="card-description" id="fit-chart-subtitle">Response time (ms)  ·  sim_seed42</p>
-
-              <div id="fitChart" class="chart-container regression-chart-container"></div>
-
-              <div class="chart-legend" id="fit-chart-legend">
-                <span class="legend-item">
-                  <span class="legend-marker" aria-hidden="true">●</span>
-                  Observed data
-                </span>
-                <span class="legend-item">
-                  <span class="legend-marker" aria-hidden="true">– –</span>
-                  Linear baseline
-                </span>
-                <span class="legend-item legend-item-accent">
-                  <span class="legend-marker" aria-hidden="true">━</span>
-                  Polynomial fit
-                </span>
-              </div>
-
-              <div class="regression-interpretation">
-                <p class="regression-interpretation-eyebrow" id="fit-interpretation-eyebrow">
-                  A BETTER FIT FOR NONLINEAR TRAFFIC
-                </p>
-                <p class="regression-interpretation-text" id="fit-interpretation-text">
-                  The polynomial model explains the nonlinear trend more closely. Compare validation error, then inspect diagnostics.
-                </p>
-              </div>
-            </section>
-          </section>
-        </div>
-      </main>
-    </div>
-  </body>
 </html>

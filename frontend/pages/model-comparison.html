@@ -1,17 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SECSTAT — Model comparison</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/layout.css">
-  <link rel="stylesheet" href="../css/pages.css">
-  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-  <script src="../js/charts.js" defer></script>
-  <script src="../js/model-comparison.js" defer></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Model comparison · SECSTAT</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/pages.css">
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 </head>
 <body class="app">
   <div class="app-layout">
@@ -187,20 +183,4 @@
               <span>35 ms</span>
             </div>
 
-            <p class="error-comparison-callout" id="error-callout">12.8 ms lower validation error than the baseline.</p>
-            <div id="compareChart" class="chart" hidden></div>
-          </section>
-
-          <aside class="card selection-rationale-card">
-            <p class="selection-eyebrow" id="selection-eyebrow">POLYNOMIAL SELECTED</p>
-            <h2 class="selection-title" id="selection-title">A better fit for<br>nonlinear traffic.</h2>
-            <p class="selection-description" id="selection-description">Adjusted R² improves from 0.74 to 0.87, while validation error falls by approximately 41%.</p>
-            <button class="selection-action-button" id="use-selected-model-button" type="button">Use Polynomial model  →</button>
-            <p class="selection-footnote" id="selection-footnote">Review diagnostics before applying to new workloads.</p>
-          </aside>
-        </div>
-      </div>
-    </main>
-  </div>
-</body>
 </html>

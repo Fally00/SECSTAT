@@ -1,12 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SECSTAT — Diagnostics</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Diagnostics · SECSTAT</title>
+    <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/layout.css">
     <link rel="stylesheet" href="../css/pages.css">
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
@@ -152,48 +151,4 @@
             </aside>
           </div>
 
-          <div class="diagnostics-bottom-grid">
-            <section class="card diagnostics-histogram-card">
-              <h2 class="card-title">Centered around zero</h2>
-
-              <div class="residual-histogram" id="residual-histogram" aria-label="Residual frequency distribution">
-                <div class="residual-bar" style="height: 12px;"></div>
-                <div class="residual-bar" style="height: 29px;"></div>
-                <div class="residual-bar" style="height: 47px;"></div>
-                <div class="residual-bar" style="height: 69px;"></div>
-                <div class="residual-bar residual-bar-peak" style="height: 82px;"></div>
-                <div class="residual-bar" style="height: 73px;"></div>
-                <div class="residual-bar" style="height: 49px;"></div>
-                <div class="residual-bar" style="height: 28px;"></div>
-                <div class="residual-bar" style="height: 14px;"></div>
-              </div>
-
-              <div class="residual-buckets">
-                <span>−40 ms</span>
-                <span>0</span>
-                <span>+40 ms</span>
-              </div>
-
-              <div id="qqChart" class="chart-container diagnostics-qq-slot" hidden></div>
-
-              <p class="card-note">Illustrative frequencies, not a formal normality test.</p>
-            </section>
-
-            <section class="card diagnostics-interpretation-card">
-              <h2 class="diagnostics-interpretation-title">Use diagnostics alongside validation</h2>
-              <p class="diagnostics-interpretation-body" id="diag-interp-primary">
-                The polynomial model captures nonlinear response-time behavior better than the linear baseline on this sample.
-              </p>
-              <p class="diagnostics-interpretation-secondary">
-                Review outliers, test on unseen traffic, and monitor model drift before production use.
-              </p>
-              <p class="diagnostics-interpretation-eyebrow">
-                SAMPLE ANALYSIS · NO AUTOMATED STATISTICAL TEST IMPLIED
-              </p>
-            </section>
-          </div>
-        </div>
-      </main>
-    </div>
-  </body>
 </html>

@@ -3,7 +3,11 @@
   <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>SECSTAT — Simulation lab</title>
+      <title>MODERN REGRESSION</title>
+      <script src="../js/simulation.js" defer></script>
+      <link rel="stylesheet" href="../css/style.css">
+      <link rel="stylesheet" href="../css/layout.css">
+      <link rel="stylesheet" href="../css/pages.css">
       <link rel="preconnect" href="https://fonts.googleapis.com">
       <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
       <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Space+Grotesk:wght@300..700&display=swap" rel="stylesheet">
@@ -114,7 +118,7 @@
                   <label class="form-label" for="sample-count">
                     Sample count
                   </label>
-                  <input class="form-input" id="sample-count" name="sampleCount" type="number" min="1" step="1" value="1000" required>
+                  <input class="form-input" id="sample-count" name="sampleCount" type="number" min="30" max="100000" step="1" value="1000" required>
                 </div>
 
                 <div class="form-field">
@@ -132,7 +136,7 @@
                   <label class="form-label" for="packet-rate-range">
                     Packet rate (packets/s)
                   </label>
-                  <input class="form-input" id="packet-rate-range" name="packetRateRange" type="text" value="500 — 10,000" required>
+                  <input class="form-input" id="packet-rate-range" name="packetRateRange" type="text" value="500 — 10,000" readonly>
                   <p class="form-help" id="packet-rate-help">
                     Uniform distribution
                   </p>
@@ -142,7 +146,7 @@
                   <label class="form-label" for="bandwidth-range">
                     Bandwidth (%)
                   </label>
-                  <input class="form-input" id="bandwidth-range" name="bandwidthRange" type="text" value="10 — 100" required>
+                  <input class="form-input" id="bandwidth-range" name="bandwidthRange" type="text" value="10 — 100" readonly>
                   <p class="form-help" id="bandwidth-help">
                     Available link utilization
                   </p>
@@ -152,7 +156,7 @@
                   <label class="form-label" for="connections-range">
                     Active connections
                   </label>
-                  <input class="form-input" id="connections-range" name="connectionsRange" type="text" value="100 — 2,500" required>
+                  <input class="form-input" id="connections-range" name="connectionsRange" type="text" value="100 — 2,500" readonly>
                   <p class="form-help" id="connections-help">
                     Concurrent connections
                   </p>
@@ -162,7 +166,7 @@
                   <label class="form-label" for="cpu-range">
                     CPU usage (%)
                   </label>
-                  <input class="form-input" id="cpu-range" name="cpuRange" type="text" value="10 — 95" required>
+                  <input class="form-input" id="cpu-range" name="cpuRange" type="text" value="10 — 95" readonly>
                   <p class="form-help" id="cpu-help">Server utilization</p>
                 </div>
               </fieldset>
