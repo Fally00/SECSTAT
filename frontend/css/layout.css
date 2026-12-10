@@ -1,1 +1,328 @@
-/* Page grid, navigation sidebar/header, and responsive layout styles for the SECSTAT web interface. */
+/* Shared application shell, navigation, and responsive page layout. */
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* The M7 pages use a grid shell; the main application uses .app-layout. */
+.app:not(body) {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  z-index: 5;
+  display: flex;
+  width: 224px;
+  min-width: 224px;
+  flex-direction: column;
+  gap: 24px;
+  padding: 24px 16px;
+  background: var(--pine);
+  color: #ffffff;
+}
+
+.app-layout > .sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  overflow-y: auto;
+}
+
+.app:not(body) > .sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.brand {
+  display: block;
+  padding: 0 8px;
+}
+
+.brand img,
+.brand-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.brand strong,
+.brand-name {
+  display: block;
+  color: #ffffff;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.brand span,
+.brand-tagline {
+  display: block;
+  margin-top: 6px;
+  color: #cfe6da;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .06em;
+}
+
+.navigation-heading,
+.nav-label {
+  margin: 0 8px 9px;
+  color: #cfe6da;
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.navigation-list,
+.nav {
+  display: grid;
+  gap: 4px;
+}
+
+.navigation,
+.navigation-item {
+  min-width: 0;
+}
+
+.navigation-link,
+.nav a {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #e6f2ec;
+  font-size: 12px;
+  transition: background-color .16s ease, color .16s ease;
+}
+
+.navigation-link:hover,
+.nav a:hover {
+  background: rgba(255, 255, 255, .09);
+  color: #ffffff;
+}
+
+.navigation-link-active,
+.nav a.active {
+  background: var(--mint);
+  color: var(--pine);
+  font-weight: 600;
+}
+
+.navigation-link-active:hover,
+.nav a.active:hover {
+  background: var(--mint);
+  color: var(--pine);
+}
+
+.sidebar-footer,
+.sidebar-foot {
+  margin-top: auto;
+  padding: 14px 8px 0;
+  border-top: 1px solid rgba(255, 255, 255, .16);
+  color: #cfe6da;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.project-card {
+  margin-bottom: 12px;
+  padding: 13px;
+  border-radius: 10px;
+  background: var(--pine-dark);
+}
+
+.project-label,
+.project-description,
+.sidebar-copyright {
+  color: #cfe6da;
+  font-size: 10px;
+}
+
+.project-title {
+  margin: 5px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.workspace {
+  flex: 1;
+  min-width: 0;
+  margin-left: 224px;
+  padding: 24px clamp(20px, 3vw, 40px) 40px;
+}
+
+.workspace-header,
+.topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.workspace-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.workspace-breadcrumb,
+.topline {
+  color: var(--sage);
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+
+.topline {
+  margin-bottom: 24px;
+  text-transform: uppercase;
+}
+
+.page-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 26px;
+}
+
+.page-heading-content {
+  min-width: 0;
+}
+
+.main {
+  min-width: 0;
+  padding: 25px clamp(18px, 3vw, 44px) 40px;
+}
+
+.page-head {
+  margin-bottom: 23px;
+}
+
+.dashboard-layout,
+.dashboard-main-grid,
+.datasets-layout,
+.datasets-detail-grid,
+.simulation-layout {
+  display: grid;
+  gap: 18px;
+}
+
+.dashboard-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dashboard-main-grid {
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, .8fr);
+}
+
+.dashboard-side-column {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+
+.datasets-layout,
+.datasets-detail-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.simulation-layout {
+  grid-template-columns: minmax(300px, .8fr) minmax(0, 1.2fr);
+  align-items: start;
+}
+
+.results-panel {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (max-width: 1000px) {
+  .dashboard-main-grid,
+  .simulation-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .app-layout {
+    display: block;
+  }
+
+  .app-layout > .sidebar {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    max-height: none;
+    gap: 14px;
+    padding: 14px 16px;
+  }
+
+  .app-layout .brand {
+    max-width: 190px;
+  }
+
+  .app-layout .navigation-list,
+  .app:not(body) .nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-layout .sidebar-footer,
+  .app-layout .project-card,
+  .app:not(body) .sidebar-foot,
+  .app:not(body) .nav-label {
+    display: none;
+  }
+
+  .workspace {
+    margin-left: 0;
+    padding: 22px 16px 32px;
+  }
+
+  .app:not(body) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app:not(body) > .sidebar {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    gap: 14px;
+    padding: 14px 16px;
+  }
+
+  .app:not(body) > .main {
+    padding: 20px 16px 32px;
+  }
+
+  .page-heading,
+  .workspace-header,
+  .topline {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 520px) {
+  .workspace-account {
+    gap: 6px;
+  }
+
+  .page-heading {
+    flex-direction: column;
+  }
+
+  .topline {
+    flex-direction: column;
+  }
+}
