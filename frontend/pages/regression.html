@@ -1,1 +1,29 @@
-<!-- Regression Lab page for fitting and inspecting simple, multiple linear, and polynomial regression models. -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regression lab · SECSTAT</title><link rel="stylesheet" href="../css/styles.css"><script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script></head>
+<body><div class="app"><aside class="sidebar"><div class="brand"><strong>REGRESSION</strong><span>MODEL. UNDERSTAND. PREDICT.</span></div><div><div class="nav-label">WORKSPACE / M7</div><nav class="nav"><a href="regression.html" class="active"><span>▤</span>Regression lab</a><a href="traffic_levels.html" class=""><span>◫</span>Traffic levels</a><a href="diagnostics.html" class=""><span>⌁</span>Diagnostics</a><a href="model_comparison.html" class=""><span>⇄</span>Model comparison</a><a href="reports.html" class=""><span>▧</span>Reports</a></nav></div><div class="sidebar-foot">ACADEMIC PROJECT<br><strong>DDoS impact prediction</strong><br>Sample data · Not live traffic<br><br>Modern Regression / 2026</div></aside>
+<main class="main"><div class="topline"><span>PROJECT WORKSPACE　/　RESPONSE-TIME ANALYSIS</span><span class="status">● Sample environment</span></div><header class="page-head"><div class="eyebrow">STATISTICAL INTERFACES & VISUALIZATION</div><h1>Regression lab</h1><p>Configure, fit and evaluate your response-time model.</p></header>
+<div class="grid metrics">
+ <div class="metric"><div class="k">Adjusted R²</div><div class="v" id="adjr2">0.87</div><div class="sub">Polynomial fit</div></div>
+ <div class="metric"><div class="k">CV RMSE</div><div class="v" id="cvrmse">18.4 ms</div><div class="sub">5-fold validation</div></div>
+ <div class="metric"><div class="k">Linear RMSE</div><div class="v">31.2 ms</div><div class="sub">Comparison baseline</div></div>
+ <div class="metric"><div class="k">Observations</div><div class="v" id="obs">1,000</div><div class="sub">Selected dataset</div></div>
+</div>
+<div class="grid content-two">
+ <section class="card">
+  <div class="eyebrow">03 / FIT YOUR MODEL</div><h2>Model configuration</h2><p class="hint">Choose the dataset and regression settings.</p>
+  <div class="field"><label for="dataset">Dataset</label><select id="dataset"><option value="sim_seed42">sim_seed42 · 1,000 rows</option><option value="sim_seed21">sim_seed21 · 1,000 rows</option><option value="sim_seed07">sim_seed07 · 1,000 rows</option></select></div>
+  <div class="field"><label>Target variable</label><select><option>Response_Time (ms)</option></select></div>
+  <div class="field"><label>Model family</label><select id="model"><option value="poly">Polynomial regression</option><option value="linear">Linear regression</option></select></div>
+  <div class="field"><label for="degree">Polynomial degree</label><select id="degree"><option>2</option><option>3</option><option>4</option></select></div>
+  <div class="field"><label>Predictor variables</label><div class="checks"><label><input type="checkbox" checked> Packet_Rate</label><label><input type="checkbox" checked> Bandwidth</label><label><input type="checkbox" checked> Active_Connections</label><label><input type="checkbox" checked> CPU_Usage</label></div></div>
+  <div class="field"><label>Cross-validation</label><select><option>5 folds · Random seed 42</option><option>10 folds · Random seed 42</option></select></div>
+  <button class="btn" id="fitBtn">Fit model →</button><div class="error" id="fitError">Select at least one predictor before fitting.</div><div class="success" id="fitSuccess">Model fit completed on the sample dataset.</div>
+  <p class="footnote">Sample interface values. Connect the shared dataset/model API to replace demo outputs.</p>
+ </section>
+ <section>
+  <div class="card"><h2>Polynomial response-time fit</h2><p class="hint">Response time (ms) · selected dataset</p><div id="fitChart" class="chart"></div><div class="footnote">● Observed data　– – Linear baseline　 Polynomial fit</div></div>
+  <div class="note"><strong>A better fit for nonlinear traffic</strong><br>The polynomial model explains the nonlinear trend more closely. Compare validation error, then inspect diagnostics.</div>
+ </section>
+</div>
+<div class="card"><h2>Model coefficients</h2><p class="hint">Illustrative coefficient table with significance values.</p><div class="table-wrap"><table><thead><tr><th>Term</th><th>Coefficient</th><th>Std. error</th><th>t-statistic</th><th>p-value</th></tr></thead><tbody id="coefRows"></tbody></table></div></div>
+<footer class="footnote">M7 · Statistical interfaces & visualization · Sample data only</footer></main></div><script src="../js/charts.js"></script><script src="../js/analysis.js"></script></body></html>
