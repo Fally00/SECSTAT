@@ -13,7 +13,7 @@ variants such as "ddos_like" are normalized to "DDoS-like"). What was
 renamed, ignored or rejected is recorded in `dataset["summary"]`.
 """
 
-from _future_ import annotations
+from __future__ import annotations
 
 import csv
 import logging
@@ -76,6 +76,30 @@ def _page(limit: Any, offset: Any) -> tuple[int, int]:
 def _public(record: dict[str, Any]) -> dict[str, Any]:
     """Hide server-side storage names from API responses."""
     return {key: value for key, value in record.items() if key not in _INTERNAL_FIELDS}
+
+
+def to_api_dataset(record: dict[str, Any]) -> dict[str, Any]:
+    """Convert a stored dataset row to the public dataset contract."""
+    source = {"upload": "uploaded", "simulation": "simulated"}.get(record["source"])
+    simulation_run = db.get_simulation_run_for_dataset(record["id"]) if source == "simulated" else None
+    simulation = None
+    if simulation_run is not None:
+        simulation = {
+            "seed": simulation_run["seed"],
+            "generator_version": simulation_run["generator_version"],
+            "scenario_mix": simulation_run["scenario_mix"],
+        }
+    return {
+        "id": record["id"],
+        "name": record["name"],
+        "kind": "raw",
+        "source": source,
+        "parent_id": None,
+        "rows": record["n_rows"],
+        "columns": record["column_names"],
+        "simulation": simulation,
+        "created_at": record["created_at"],
+    }
 
 
 def _require(dataset_id: Any) -> dict[str, Any]:

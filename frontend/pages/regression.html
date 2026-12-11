@@ -10,7 +10,6 @@
     <link rel="stylesheet" href="../css/pages.css">
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
     <script src="../js/charts.js" defer></script>
-    <script src="../js/analysis.js" defer></script>
     <script src="../js/regression.js" defer></script>
   </head>
   <body class="app">
@@ -105,6 +104,7 @@
                     <option value="sim_seed07">sim_seed07 · 1,000 rows</option>
                   </select>
                 </div>
+                <p class="form-help">Need a dataset? <a class="dataset-action-link" href="datasets.html">Upload a CSV or generate one in Datasets.</a></p>
               </div>
 
               <div class="form-field">
@@ -186,15 +186,15 @@
               </article>
 
               <article class="card regression-metric">
-                <p class="regression-metric-label">CV RMSE</p>
-                <p class="regression-metric-value regression-metric-value-accent" id="cv-rmse-value">18.4 ms</p>
-                <p class="regression-metric-sub" id="cv-rmse-sub">5-fold validation</p>
+                <p class="regression-metric-label">Residual standard error</p>
+                <p class="regression-metric-value regression-metric-value-accent" id="cv-rmse-value">—</p>
+                <p class="regression-metric-sub" id="cv-rmse-sub">Fit a model to see results</p>
               </article>
 
               <article class="card regression-metric">
-                <p class="regression-metric-label">Linear RMSE</p>
-                <p class="regression-metric-value regression-metric-value-accent" id="linear-rmse-value">31.2 ms</p>
-                <p class="regression-metric-sub">Comparison baseline</p>
+                <p class="regression-metric-label">Linear baseline RMSE</p>
+                <p class="regression-metric-value regression-metric-value-accent" id="linear-rmse-value">—</p>
+                <p class="regression-metric-sub">Available on the model comparison page</p>
               </article>
             </div>
 

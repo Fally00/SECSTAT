@@ -127,61 +127,112 @@ function updateDiagnosticsUI(state) {
   drawDiagnosticsCharts(state.charts || SAMPLE_RESIDUALS);
 }
 
-function getInitialModelKey() {
-  try {
-    const stored = localStorage.getItem("secstat.selectedModel");
-    if (stored === "linear" || stored === "polynomial") {
-      return stored;
-    }
-  } catch {
-    // Ignore storage errors in restricted environments.
-  }
-  return "polynomial";
+function firstRow(value) {
+  if (Array.isArray(value)) return value[0] || {};
+  return value && typeof value === "object" ? value : {};
 }
 
-async function loadDiagnosticsData(modelKey) {
-  const isLinear = modelKey === "linear";
-  const fallbackState = {
-    modelKey,
-    degree: isLinear ? 1 : 2,
-    datasetName: "sim_seed42",
-    adjustedR2: isLinear ? 0.74 : 0.87,
-    cvRmse: isLinear ? 31.2 : 18.4,
-    observations: 1000,
-    histogramHeights: SAMPLE_RESIDUALS.histogramHeights,
-    charts: SAMPLE_RESIDUALS,
-  };
+function histogram(values, binCount = 9) {
+  if (!values.length) return [];
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const width = (max - min) / binCount || 1;
+  const bins = Array(binCount).fill(0);
+  values.forEach((value) => bins[Math.min(binCount - 1, Math.floor((value - min) / width))]++);
+  return bins;
+}
 
-  updateDiagnosticsUI(fallbackState);
+function normalQuantile(p) {
+  const a = [-39.6968302866538, 220.946098424521, -275.928510446969, 138.357751867269, -30.6647980661472, 2.50662827745924];
+  const b = [-54.4760987982241, 161.585836858041, -155.698979859887, 66.8013118877197, -13.2806815528857];
+  const c = [-0.00778489400243029, -0.322396458041136, -2.40075827716184, -2.54973253934373, 4.37466414146497, 2.93816398269878];
+  const d = [0.00778469570904146, 0.32246712907004, 2.445134137143, 3.75440866190742];
+  const q = p - 0.5;
+  if (Math.abs(q) <= 0.425) {
+    const r = 0.180625 - q * q;
+    return q * (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) /
+      (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
+  }
+  const tail = q < 0 ? p : 1 - p;
+  const r = Math.sqrt(-Math.log(tail));
+  const value = (((((c[0] * r + c[1]) * r + c[2]) * r + c[3]) * r + c[4]) * r + c[5]) /
+    ((((d[0] * r + d[1]) * r + d[2]) * r + d[3]) * r + 1);
+  return q < 0 ? -value : value;
+}
 
+function showDiagnosticsError(message) {
+  if (diagModelValue) diagModelValue.textContent = "?";
+  if (diagModelSub) diagModelSub.textContent = "";
+  if (diagAdjr2Value) diagAdjr2Value.textContent = "?";
+  if (diagCvrmseValue) diagCvrmseValue.textContent = "?";
+  if (diagObsValue) diagObsValue.textContent = "?";
+  if (diagInterpPrimary) diagInterpPrimary.textContent = message;
+  if (residualChartContainer) residualChartContainer.textContent = message;
+  if (residualHistogram) residualHistogram.textContent = "";
+}
+
+async function loadDiagnosticsData() {
   try {
-    const response = await fetch(`/api/analysis/diagnostics?model=${encodeURIComponent(modelKey)}`);
-    if (!response.ok) return;
+    const modelsResponse = await fetch("/api/analysis/models");
+    const modelsBody = await modelsResponse.json().catch(() => ({}));
+    if (!modelsResponse.ok) throw new Error(modelsBody?.error?.message || "Could not load fitted models.");
+    const models = Array.isArray(modelsBody?.data) ? modelsBody.data : [];
+    let selectedId = null;
+    try { selectedId = localStorage.getItem("secstat.selectedModelId"); } catch (_error) {}
+    const selected = models.find((item) => String(item.id) === selectedId) ||
+      models.slice().reverse().find((item) => item.type === "polynomial-regression") ||
+      models.slice().reverse().find((item) => ["simple-regression", "multiple-regression"].includes(item.type));
+    if (!selected) throw new Error("Fit a model in the Regression lab before opening diagnostics.");
 
-    const result = await response.json();
-    const data = result?.data;
-    if (!data) return;
+    const [diagnosticsResponse, runResponse, datasetResponse] = await Promise.all([
+      fetch("/api/analysis/diagnostics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ params: { model_id: selected.id } }),
+      }),
+      fetch(`/api/analysis/runs/${selected.run_id}`),
+      fetch(`/api/datasets/${selected.dataset_id}`),
+    ]);
+    const [diagnosticsBody, runBody, datasetBody] = await Promise.all([
+      diagnosticsResponse.json().catch(() => ({})),
+      runResponse.json().catch(() => ({})),
+      datasetResponse.json().catch(() => ({})),
+    ]);
+    if (!diagnosticsResponse.ok) throw new Error(diagnosticsBody?.error?.message || "Diagnostics request failed.");
+    if (!runResponse.ok) throw new Error(runBody?.error?.message || "Could not load model fit details.");
+    if (!datasetResponse.ok) throw new Error(datasetBody?.error?.message || "Could not load dataset details.");
 
+    const data = diagnosticsBody?.data?.result || {};
+    const residualRows = Array.isArray(data.residuals) ? data.residuals : [];
+    if (!residualRows.length) throw new Error("The diagnostics response contained no residual data.");
+    const fitted = residualRows.map((row) => Number(row.fitted));
+    const residual = residualRows.map((row) => Number(row.residual));
+    const standardized = residualRows.map((row) => Number(row.standardized_residual)).filter(Number.isFinite).sort((a, b) => a - b);
+    const fit = firstRow(runBody?.data?.result?.fit);
+    const dataset = datasetBody?.data || {};
+    if (!Number.isFinite(Number(fit.adj_r_squared)) || !Number.isFinite(Number(fit.sigma))) {
+      throw new Error("The saved model run does not contain the expected fit statistics.");
+    }
+    const modelKey = selected.type === "polynomial-regression" ? "polynomial" : "linear";
     updateDiagnosticsUI({
       modelKey,
-      degree: Number(data.degree ?? fallbackState.degree),
-      datasetName: data.dataset_name || fallbackState.datasetName,
-      adjustedR2: Number(data.adjusted_r2 ?? fallbackState.adjustedR2),
-      cvRmse: Number(data.cv_rmse ?? fallbackState.cvRmse),
-      observations: Number(data.observations ?? fallbackState.observations),
-      histogramHeights: Array.isArray(data.histogram_heights)
-        ? data.histogram_heights
-        : fallbackState.histogramHeights,
+      degree: Number(runBody?.data?.run?.params?.degree || 1),
+      datasetName: dataset.name || `Dataset ${selected.dataset_id}`,
+      adjustedR2: Number(fit.adj_r_squared),
+      cvRmse: Number(fit.sigma),
+      observations: Number(fit.n || residual.length),
+      histogramHeights: histogram(residual),
       charts: {
-        fitted: Array.isArray(data.fitted) ? data.fitted : SAMPLE_RESIDUALS.fitted,
-        residual: Array.isArray(data.residuals) ? data.residuals : SAMPLE_RESIDUALS.residual,
-        qqTheoretical: SAMPLE_RESIDUALS.qqTheoretical,
-        qqSample: SAMPLE_RESIDUALS.qqSample,
+        fitted,
+        residual,
+        qqTheoretical: standardized.map((_value, index) => normalQuantile((index + 0.5) / standardized.length)),
+        qqSample: standardized,
       },
     });
-  } catch {
-    // Keep sample diagnostic state when backend is unavailable.
+  } catch (error) {
+    showDiagnosticsError(error.message || "Could not load diagnostics.");
   }
 }
 
-loadDiagnosticsData(getInitialModelKey());
+showDiagnosticsError("Loading diagnostics for the selected model...");
+loadDiagnosticsData();

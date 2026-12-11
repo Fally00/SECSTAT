@@ -10,7 +10,6 @@
     <link rel="stylesheet" href="../css/pages.css">
     <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
     <script src="../js/charts.js" defer></script>
-    <script src="../js/analysis.js" defer></script>
     <script src="../js/diagnostics.js" defer></script>
   </head>
   <body class="app">
@@ -99,19 +98,19 @@
             <article class="card summary-card">
               <p class="summary-label">Adjusted R²</p>
               <p class="summary-value summary-value-accent" id="diag-adjr2-value">0.87</p>
-              <p class="summary-description" id="diag-adjr2-sub">Fit on sample dataset</p>
+              <p class="summary-description" id="diag-adjr2-sub">Saved model fit</p>
             </article>
 
             <article class="card summary-card">
-              <p class="summary-label">CV RMSE</p>
-              <p class="summary-value" id="diag-cvrmse-value">18.4 ms</p>
-              <p class="summary-description">Cross-validated error</p>
+              <p class="summary-label">Residual standard error</p>
+              <p class="summary-value" id="diag-cvrmse-value">—</p>
+              <p class="summary-description">Fit statistic</p>
             </article>
 
             <article class="card summary-card">
               <p class="summary-label">Observations</p>
               <p class="summary-value" id="diag-obs-value">1,000</p>
-              <p class="summary-description">Illustrative diagnostic view</p>
+              <p class="summary-description">Rows used by the fitted model</p>
             </article>
           </section>
 

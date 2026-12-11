@@ -161,7 +161,7 @@ function updateErrorComparison() {
   const polyRmse = Number(polynomial?.cvRmse ?? 18.4);
   const linearWidth = Math.min(100, Math.max(0, (linearRmse / maxScale) * 100));
   const polyWidth = Math.min(100, Math.max(0, (polyRmse / maxScale) * 100));
-  const difference = Math.max(0, linearRmse - polyRmse);
+  const difference = linearRmse - polyRmse;
 
   if (linearRmseLabel) {
     linearRmseLabel.textContent = formatMs(linearRmse);
@@ -176,7 +176,9 @@ function updateErrorComparison() {
     polynomialErrorBar.style.width = `${polyWidth.toFixed(1)}%`;
   }
   if (errorCallout) {
-    errorCallout.textContent = `${formatMs(difference)} lower validation error than the baseline.`;
+    errorCallout.textContent = difference === 0
+      ? "Both models have the same cross-validated error."
+      : `${formatMs(Math.abs(difference))} ${difference > 0 ? "lower than" : "higher than"} the other model.`;
   }
 
   if (window.SECSTATCharts && typeof window.SECSTATCharts.compare === "function") {
@@ -196,7 +198,7 @@ function updateSelectionCard() {
     selectionEyebrow.textContent = `${selected.name.toUpperCase()} SELECTED`;
   }
   if (selectionTitle) {
-    const lines = String(selected.headline || "").split("\n");
+    const lines = String(selected.headline || `${selected.name} model selected`).split("\n");
     selectionTitle.textContent = "";
     lines.forEach((line, index) => {
       if (index > 0) {
@@ -229,51 +231,120 @@ function selectModel(modelKey) {
   renderComparisonPage();
 }
 
+function clearComparison(message) {
+  comparisonState.models = [];
+  comparisonState.selectedKey = "";
+  [modelsEvaluatedValue, selectedModelValue, bestRmseValue, rmseReductionValue].forEach((el) => {
+    if (el) el.textContent = "-";
+  });
+  if (modelsEvaluatedSub) modelsEvaluatedSub.textContent = "";
+  if (selectedModelSub) selectedModelSub.textContent = "";
+  if (comparisonDatasetMeta) comparisonDatasetMeta.textContent = "";
+  if (comparisonRowsBody) comparisonRowsBody.textContent = "";
+  if (errorCallout) errorCallout.textContent = message;
+  if (selectionTitle) selectionTitle.textContent = message;
+  if (selectionDescription) selectionDescription.textContent = "Fit linear and polynomial models on the same dataset first.";
+  if (useSelectedModelButton) useSelectedModelButton.disabled = true;
+  if (linearRmseLabel) linearRmseLabel.textContent = "-";
+  if (polynomialRmseLabel) polynomialRmseLabel.textContent = "-";
+  if (linearErrorBar) linearErrorBar.style.width = "0%";
+  if (polynomialErrorBar) polynomialErrorBar.style.width = "0%";
+}
+
 async function loadComparisonData() {
   try {
-    const response = await fetch("/api/analysis/models");
-    if (!response.ok) return;
-
-    const result = await response.json();
-    const models = result?.data?.models;
-    if (!Array.isArray(models) || models.length === 0) return;
-
-    const linearData = models.find((m) => m.key === "linear" || m.degree === 1);
-    const polyData = models.find((m) => m.key === "polynomial" || m.degree === 2);
-
-    if (linearData && polyData) {
-      comparisonState.models[0].adjustedR2 = Number(
-        polyData.adjusted_r2 ?? comparisonState.models[0].adjustedR2
-      );
-      comparisonState.models[0].cvRmse = Number(
-        polyData.cv_rmse ?? comparisonState.models[0].cvRmse
-      );
-      comparisonState.models[1].adjustedR2 = Number(
-        linearData.adjusted_r2 ?? comparisonState.models[1].adjustedR2
-      );
-      comparisonState.models[1].cvRmse = Number(
-        linearData.cv_rmse ?? comparisonState.models[1].cvRmse
-      );
-      renderComparisonPage();
+    const datasetsResponse = await fetch("/api/datasets");
+    const datasetsBody = await datasetsResponse.json().catch(() => ({}));
+    if (!datasetsResponse.ok) throw new Error(datasetsBody?.error?.message || "Could not load datasets.");
+    const datasets = Array.isArray(datasetsBody?.data) ? datasetsBody.data : [];
+    let datasetId = null;
+    try { datasetId = localStorage.getItem("secstat.selectedDatasetId"); } catch (_error) {}
+    let modelsResponse = await fetch(datasetId ? `/api/analysis/models?dataset_id=${encodeURIComponent(datasetId)}` : "/api/analysis/models");
+    let modelsBody = await modelsResponse.json().catch(() => ({}));
+    if (!modelsResponse.ok) throw new Error(modelsBody?.error?.message || "Could not load fitted models.");
+    let models = Array.isArray(modelsBody?.data) ? modelsBody.data : [];
+    if (!datasetId && models.length) {
+      datasetId = String(models[0].dataset_id);
+      models = models.filter((model) => String(model.dataset_id) === datasetId);
     }
-  } catch {
-    // Keep default sample comparison values when backend is unavailable.
+    const linear = models.filter((item) => ["simple-regression", "multiple-regression"].includes(item.type)).sort((a, b) => b.id - a.id)[0];
+    const polynomial = models.filter((item) => item.type === "polynomial-regression").sort((a, b) => b.id - a.id)[0];
+    if (!linear || !polynomial) throw new Error("Fit both a linear and a polynomial model on the selected dataset first.");
+
+    const comparisonResponse = await fetch("/api/analysis/model-comparison", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        dataset_id: Number(datasetId),
+        params: { model_ids: { linear: linear.id, polynomial: polynomial.id }, folds: 5 },
+      }),
+    });
+    const comparisonBody = await comparisonResponse.json().catch(() => ({}));
+    if (!comparisonResponse.ok) throw new Error(comparisonBody?.error?.message || "Model comparison failed.");
+    const result = Array.isArray(comparisonBody?.data?.result) ? comparisonBody.data.result : [];
+    const linearMetrics = result.find((row) => row.model === "linear");
+    const polynomialMetrics = result.find((row) => row.model === "polynomial");
+    if (!linearMetrics || !polynomialMetrics) throw new Error("The comparison did not return metrics for both models.");
+    const dataset = datasets.find((item) => String(item.id) === String(datasetId));
+    const polynomialRunResponse = await fetch(`/api/analysis/runs/${polynomial.run_id}`);
+    const polynomialRunBody = await polynomialRunResponse.json().catch(() => ({}));
+    if (!polynomialRunResponse.ok) throw new Error("Could not load polynomial model settings.");
+    const polynomialDegree = Number(polynomialRunBody?.data?.run?.params?.degree || 2);
+    comparisonState.datasetId = Number(datasetId);
+    comparisonState.datasetName = dataset?.name || `Dataset ${datasetId}`;
+    comparisonState.rowCount = Number(dataset?.rows || 0);
+    comparisonState.cvFolds = 5;
+    comparisonState.models = [
+      { key: "linear", id: linear.id, run_id: linear.run_id, type: linear.type, name: "Linear", degree: 1, response: linear.response, predictors: linear.predictors, adjustedR2: Number(linearMetrics.adj_r_squared), cvRmse: Number(linearMetrics.cv_rmse), rationale: "Measured from the selected fitted model." },
+      { key: "polynomial", id: polynomial.id, run_id: polynomial.run_id, type: polynomial.type, name: "Polynomial", degree: polynomialDegree, response: polynomial.response, predictors: polynomial.predictors, adjustedR2: Number(polynomialMetrics.adj_r_squared), cvRmse: Number(polynomialMetrics.cv_rmse), rationale: "Measured from the selected fitted model." },
+    ];
+    comparisonState.selectedKey = polynomialMetrics.cv_rmse <= linearMetrics.cv_rmse ? "polynomial" : "linear";
+    if (useSelectedModelButton) useSelectedModelButton.disabled = false;
+    renderComparisonPage();
+    const bestModel = getModelByKey(comparisonState.selectedKey);
+    let plotData = [];
+    try {
+      const plotResponse = await fetch("/api/analysis/regression-plot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          dataset_id: Number(datasetId),
+          params: { model_id: bestModel.id, predictor: bestModel.predictors[0], response: bestModel.response, points: 100 },
+        }),
+      });
+      const plotBody = await plotResponse.json().catch(() => ({}));
+      if (plotResponse.ok && Array.isArray(plotBody?.data?.result)) {
+        plotData = plotBody.data.result;
+      }
+    } catch (_error) {}
+    const comparisonSnapshot = {
+      dataset: { id: Number(datasetId), name: comparisonState.datasetName, rows: comparisonState.rowCount },
+      run: { type: bestModel.type, params: { degree: bestModel.degree } },
+      model_id: bestModel.id,
+      result: { fit: { adj_r_squared: bestModel.adjustedR2 }, cv_rmse: bestModel.cvRmse },
+      linear_cv_rmse: linearMetrics.cv_rmse,
+      cv_rmse: bestModel.cvRmse,
+      plot_data: plotData,
+    };
+    try { localStorage.setItem("secstat.latestAnalysis", JSON.stringify(comparisonSnapshot)); } catch (_error) {}
+    window.dispatchEvent(new CustomEvent("secstat:analysis-completed", { detail: comparisonSnapshot }));
+  } catch (error) {
+    clearComparison(error.message || "Could not compare models.");
   }
 }
 
 if (useSelectedModelButton) {
   useSelectedModelButton.addEventListener("click", () => {
+    const selected = getModelByKey(comparisonState.selectedKey);
+    if (!selected?.id) return;
     try {
-      localStorage.setItem(
-        "secstat.selectedModel",
-        comparisonState.selectedKey
-      );
-    } catch {
-      // Ignore storage errors in restricted environments.
-    }
+      localStorage.setItem("secstat.selectedModelId", String(selected.id));
+      localStorage.setItem("secstat.selectedModel", selected.key);
+      localStorage.setItem("secstat.selectedDatasetId", String(comparisonState.datasetId));
+    } catch (_error) {}
     window.location.href = "diagnostics.html";
   });
 }
 
-renderComparisonPage();
+clearComparison("Loading fitted models...");
 loadComparisonData();
