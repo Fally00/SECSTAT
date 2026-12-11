@@ -151,4 +151,36 @@
             </aside>
           </div>
 
+          <div class="diagnostics-bottom-grid">
+            <section class="card">
+              <h2 class="card-title">Centered around zero</h2>
+
+              <div class="residual-histogram" id="residual-histogram" aria-label="Residual frequency histogram"></div>
+
+              <div class="residual-buckets" aria-hidden="true">
+                <span>−40 ms</span>
+                <span>0</span>
+                <span>+40 ms</span>
+              </div>
+
+              <p class="card-note">Illustrative frequencies, not a formal normality test.</p>
+            </section>
+
+            <section class="card diagnostics-interpretation-card">
+              <h2 class="card-title">Use diagnostics alongside validation</h2>
+              <p class="diagnostics-interpretation-primary" id="diag-interp-primary">
+                The polynomial model captures nonlinear response-time behavior better than the linear baseline on this sample.
+              </p>
+              <p class="diagnostics-interpretation-secondary">
+                Review outliers, test on unseen traffic, and monitor model drift before production use.
+              </p>
+              <p class="diagnostics-interpretation-eyebrow">
+                SAMPLE ANALYSIS · NO AUTOMATED STATISTICAL TEST IMPLIED
+              </p>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </body>
 </html>

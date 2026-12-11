@@ -156,4 +156,74 @@
               <span class="report-preview-meta" id="preview-format-badge">PDF &nbsp;/&nbsp; 1 PAGE</span>
             </div>
 
+            <article class="report-sheet" id="report-preview">
+              <header class="report-masthead">
+                <span class="report-brand">SECSTAT</span>
+                <span class="report-doc-tag" id="preview-doc-tag">SAMPLE ANALYSIS &nbsp;/&nbsp; 01</span>
+              </header>
+
+              <div class="report-doc-heading">
+                <h2 class="report-doc-title" id="preview-title">Response-time analysis</h2>
+                <p class="report-doc-subtitle" id="preview-subtitle">Dataset: sim_seed42 · 1,000 rows · Seed 42</p>
+              </div>
+
+              <div class="report-metrics-grid" id="preview-metrics">
+                <div class="report-metric-box">
+                  <span class="report-metric-label">Final model</span>
+                  <strong class="report-metric-value">Polynomial</strong>
+                </div>
+                <div class="report-metric-box">
+                  <span class="report-metric-label">Adjusted R²</span>
+                  <strong class="report-metric-value">0.87</strong>
+                </div>
+                <div class="report-metric-box">
+                  <span class="report-metric-label">CV RMSE</span>
+                  <strong class="report-metric-value">18.4 ms</strong>
+                </div>
+              </div>
+
+              <section class="report-section">
+                <h3 class="report-section-title">Executive summary</h3>
+                <p class="report-summary-text" id="preview-summary">
+                  The polynomial model captures nonlinear response-time behavior and outperforms the linear baseline on the sample dataset.
+                </p>
+              </section>
+
+              <section class="report-section">
+                <h3 class="report-section-title">Key findings</h3>
+                <ul class="report-findings-list" id="preview-findings">
+                  <li class="report-finding-item">
+                    <span class="report-finding-index">01</span>
+                    <span class="report-finding-text">Validation RMSE is 18.4 ms versus 31.2 ms for Linear.</span>
+                  </li>
+                  <li class="report-finding-item">
+                    <span class="report-finding-index">02</span>
+                    <span class="report-finding-text">Adjusted R² improves from 0.74 to 0.87.</span>
+                  </li>
+                  <li class="report-finding-item">
+                    <span class="report-finding-index">03</span>
+                    <span class="report-finding-text">Review diagnostics before applying to new workloads.</span>
+                  </li>
+                </ul>
+              </section>
+
+              <div class="report-note-box">
+                <p class="report-note-title" id="preview-note-title">Validation setup</p>
+                <p class="report-note-text" id="preview-note-text">
+                  5-fold cross-validation · Polynomial degree 2 · Same dataset and seed for both models.
+                </p>
+              </div>
+
+              <footer class="report-doc-footer">
+                <span>Modern Regression / 2026</span>
+                <span>Sample data · Illustrative report</span>
+              </footer>
+            </article>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="../js/reports.js" defer></script>
+</body>
 </html>
