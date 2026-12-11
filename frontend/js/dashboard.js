@@ -22,6 +22,7 @@ let linearCvRmse = document.querySelector("#linear-cv-rmse");
 let polynomialCvRmse = document.querySelector("#polynomial-cv-rmse");
 
 const STORAGE_KEY = "secstat.latestAnalysis";
+let datasetTotal = null;
 
 const integerFormat = new Intl.NumberFormat();
 const decimalFormat = new Intl.NumberFormat(undefined, {
@@ -45,7 +46,7 @@ function setText(element, value) {
 }
 
 function formatMetric(value, suffix = "") {
-  return value == null ? `0${suffix}` : `${decimalFormat.format(value)}${suffix}`;
+  return value == null ? `—` : `${decimalFormat.format(value)}${suffix}`;
 }
 
 function readSnapshot() {
@@ -202,7 +203,7 @@ function updateDashboard(snapshot) {
   const linearRmse = toFiniteNumber(metrics.linear_cv_rmse);
   const modelRmse = toFiniteNumber(metrics.model_cv_rmse);
 
-  setText(summaryDatasetCount, "1");
+  setText(summaryDatasetCount, integerFormat.format(datasetTotal ?? 1));
   setText(summaryDatasetDetail, "Dataset used in latest analysis");
   setText(summaryObservationCount, integerFormat.format(dataset.rows || 0));
   setText(summaryLatestDataset, `Latest dataset · ${datasetName}`);
@@ -241,7 +242,9 @@ async function loadDatasetSummary() {
       : Array.isArray(result?.data)
         ? result.data
         : [];
-    const total = Number(result?.data?.total ?? items.length);
+    const total = Number(result?.meta?.total ?? items.length);
+    datasetTotal = total;
+    setText(summaryDatasetCount, integerFormat.format(total));
 
     if (!items.length && !total) return;
 

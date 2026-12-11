@@ -1,0 +1,26 @@
+# Python bytecode and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local Python environments
+.venv/
+venv/
+
+# Runtime SQLite database and sidecar files
+/instance/*.db
+/instance/*.db-wal
+/instance/*.db-shm
+/instance/*.sqlite
+/instance/*.sqlite3
+/instance/models/
+/instance/tmp/
+
+# Generated processed dataset copies (keep curated CSVs such as MasterDataset.CSV)
+/data/processed/dataset_*.csv
+
+# Generated report files
+/reports/generated/*
+!/reports/generated/.gitkeep
+/reports/figures/*
+!/reports/figures/.gitkeep

@@ -1,86 +1,105 @@
-# API route handlers for uploading, listing, inspecting, and managing traffic datasets.
-"""Dataset routes, mounted at /api/datasets.
+"""Dataset upload and read endpoints."""
 
-    GET    /                    list datasets (kind, source, limit, offset)
-    POST   /                    upload a CSV (multipart field "file", optional "name")
-    GET    /<id>                one dataset
-    GET    /<id>/preview        table rows (limit, offset)
-    GET    /<id>/summary        column types and missing values
-    DELETE /<id>                delete a processed dataset
-
-Service interface expected from backend/services/dataset_service.py (M4).
-"Not found" is signalled by returning None / False; business-rule failures
-(missing columns, deleting a raw dataset) are raised as ApiError by the service.
-
-    list_datasets(kind, source, limit, offset) -> (items, total)
-    save_upload(file, name)       -> dataset dict
-    get_dataset(dataset_id)       -> dataset dict | None
-    preview(dataset_id, limit, offset) -> {"columns", "rows", "total_rows"} | None
-    summary(dataset_id)           -> {"rows", "columns": [...]} | None
-    delete_dataset(dataset_id)    -> True | False
-
-Upload safety: the route only checks type, extension and name. The service
-must parse the CSV itself (required columns, numeric types) and store the file
-under a generated name, never under `file.filename`.
-
-Until a service function exists, non-production environments answer with the
-fixtures from docs/API_CONTRACT.md and add the header "X-SECSTAT-Mock: 1".
-In production a missing service gives 501 not_implemented.
-"""
-
-import importlib
-import re
-from datetime import datetime, timezone
-
-from flask import Blueprint, current_app, make_response, request
-from werkzeug.utils import secure_filename
+from flask import Blueprint, request
 
 from backend.app import ApiError, ok
+from backend.services import dataset_service
 
 bp = Blueprint("datasets", __name__)
-
-_KINDS = ("raw", "processed")
-_SOURCES = ("simulated", "uploaded")
-_NAME_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9 _.-]{0,99}$")
-_COLUMNS = ["Packet_Rate", "Bandwidth", "Active_Connections", "CPU_Usage", "Response_Time", "Traffic_Level"]
+_SOURCES = {"uploaded": "upload", "simulated": "simulation"}
+_MAX_PAGE_SIZE = 200
 
 
-# --------------------------------------------------------------------------
-# Plumbing
-# --------------------------------------------------------------------------
-
-def _service(func_name):
+def _query_int(name: str, default: int, minimum: int = 0) -> int:
+    raw = request.args.get(name)
+    if raw is None:
+        return default
     try:
-        module = importlib.import_module("backend.services.dataset_service")
-    except ImportError:
-        return None
-    return getattr(module, func_name, None)
+        value = int(raw)
+    except ValueError:
+        raise ApiError("validation_error", f"{name} must be an integer.", 422) from None
+    if str(value) != raw.strip() or value < minimum:
+        raise ApiError("validation_error", f"{name} must be at least {minimum}.", 422)
+    return value
 
 
-def _run(func_name, mock, **kwargs):
-    """Return (result, is_mock)."""
-    func = _service(func_name)
-    if func is not None:
-        return func(**kwargs), False
-    if current_app.config["ENV"] == "production":
-        raise ApiError("not_implemented", f"dataset_service.{func_name} is not implemented.", 501)
-    return mock(), True
+@bp.get("")
+def list_datasets():
+    kind = request.args.get("kind")
+    if kind not in (None, "raw", "processed"):
+        raise ApiError("validation_error", "kind must be 'raw' or 'processed'.", 422)
+    source = request.args.get("source")
+    if source is not None and source not in _SOURCES:
+        raise ApiError("validation_error", "source must be 'uploaded' or 'simulated'.", 422)
+    limit = _query_int("limit", 50)
+    offset = _query_int("offset", 0)
+    if limit > _MAX_PAGE_SIZE:
+        raise ApiError("validation_error", f"limit cannot exceed {_MAX_PAGE_SIZE}.", 422)
+
+    if kind == "processed":
+        items, total = [], 0
+    else:
+        records, total = dataset_service.list_datasets(
+            limit=limit,
+            offset=offset,
+            source=_SOURCES.get(source) if source else None,
+        )
+        items = [dataset_service.to_api_dataset(item) for item in records]
+    return ok(items, meta={"count": len(items), "total": total, "limit": limit, "offset": offset})
 
 
-def _send(data, mocked, status=200, meta=None):
-    response = make_response(*ok(data, status, meta))
-    if mocked:
-        response.headers["X-SECSTAT-Mock"] = "1"
-    return response
+@bp.post("")
+def upload_dataset():
+    uploaded = request.files.get("file")
+    name = request.form.get("name")
+    record = dataset_service.upload_dataset(uploaded, name=name)
+    return ok(dataset_service.to_api_dataset(record), status=201)
 
 
-def _now():
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+@bp.get("/<int:dataset_id>/preview")
+def preview_dataset(dataset_id: int):
+    limit = _query_int("limit", 20)
+    offset = _query_int("offset", 0)
+    if limit > _MAX_PAGE_SIZE:
+        raise ApiError("validation_error", f"limit cannot exceed {_MAX_PAGE_SIZE}.", 422)
+    preview = dataset_service.get_preview(dataset_id, limit=limit, offset=offset)
+    return ok({key: preview[key] for key in ("columns", "rows", "total_rows")})
 
 
-def _invalid(fields):
-    return ApiError("validation_error", "Request has invalid fields.", 422, {"fields": fields})
+@bp.get("/<int:dataset_id>/summary")
+def dataset_summary(dataset_id: int):
+    record = dataset_service.get_dataset(dataset_id)
+    stats = record.get("summary") or {}
+    column_stats = stats.get("column_stats") or {}
+    group_counts = stats.get("group_counts") or {}
+    group_column = "Traffic_Level"
+    columns = []
+    for name in record.get("column_names") or []:
+        item = {
+            "name": name,
+            "type": "categorical" if name == group_column else "numeric",
+            "missing_count": 0,
+            "missing_pct": 0.0,
+        }
+        if name == group_column:
+            item["levels"] = list(group_counts)
+        elif name in column_stats:
+            item.update(column_stats[name])
+        columns.append(item)
+    return ok({"rows": record["n_rows"], "columns": columns})
 
 
-def _not_found():
-    return ApiError("not_found", "Dataset not found.", 404)
+@bp.get("/<int:dataset_id>")
+def get_dataset(dataset_id: int):
+    record = dataset_service.get_dataset(dataset_id)
+    return ok(dataset_service.to_api_dataset(record))
+
+
+@bp.delete("/<int:dataset_id>")
+def delete_dataset(dataset_id: int):
+    record = dataset_service.get_dataset(dataset_id)
+    if record:
+        # Current records represent immutable raw datasets; the processed CSV
+        # is an internal analysis copy, not a separately deletable dataset.
+        raise ApiError("conflict", "Raw datasets cannot be deleted.", 409)
+    raise ApiError("not_found", f"Dataset {dataset_id} was not found.", 404)

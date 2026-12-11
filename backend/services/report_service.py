@@ -14,7 +14,7 @@ lists of records, nested headings), so no particular result schema from
 analysis_service is required.
 """
 
-from _future_ import annotations
+from __future__ import annotations
 import base64
 import html
 import json
@@ -535,6 +535,9 @@ def create_report(
             if run["status"] != "succeeded":
                 raise ApiError("validation_error", f"Run {run_id} did not finish successfully.", 422)
             runs.append(run)
+
+    if not runs:
+        raise ApiError("validation_error", "A report needs at least one successful analysis run.", 422)
 
     if model_ids is None:
         found, _ = db.list_model_results(dataset_id=dataset["id"], limit=MAX_MODELS)

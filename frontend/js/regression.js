@@ -6,6 +6,7 @@ let degreeSelect = document.querySelector("#degree-select");
 let predictorPills = document.querySelectorAll(".predictor-pill");
 let fitModelButton = document.querySelector("#fit-model-button");
 let fitError = document.querySelector("#fit-error");
+let availableDatasets = [];
 
 let fitStatusTitle = document.querySelector("#fit-status-title");
 let fitStatusSub = document.querySelector("#fit-status-sub");
@@ -133,70 +134,115 @@ function drawFitChart(curve, isLinear) {
   if (window.SECSTATCharts && typeof window.SECSTATCharts.scatterFit === "function") {
     window.SECSTATCharts.scatterFit(
       "fitChart",
-      { x: curve.x, y: curve.y },
-      { x: curve.x, y: curve.linear },
-      { x: curve.x, y: isLinear ? curve.linear : curve.poly }
+      curve.observed,
+      { x: [], y: [] },
+      curve.fitted,
+      isLinear ? "Linear fit" : "Polynomial fit",
+      curve.predictor || "Predictor",
+      curve.response || "Response"
     );
     return;
   }
 
-  renderFallbackFitChart(curve, isLinear);
+  if (fitChartContainer) {
+    fitChartContainer.textContent = "Charting library is unavailable.";
+  }
 }
 
 function updateRegressionUI(state) {
   const isLinear = state.modelFamily === "linear";
   const modelLabel = isLinear ? "Linear" : "Polynomial";
+  const adjustedR2 = Number(state.adjustedR2);
 
-  if (adjR2Value) adjR2Value.textContent = r2Format.format(state.adjustedR2);
+  if (adjR2Value) adjR2Value.textContent = Number.isFinite(adjustedR2) ? r2Format.format(adjustedR2) : "—";
   if (adjR2Sub) adjR2Sub.textContent = `${modelLabel} fit`;
-  if (cvRmseValue) cvRmseValue.textContent = `${rmseFormat.format(state.cvRmse)} ms`;
-  if (cvRmseSub) cvRmseSub.textContent = `${state.folds}-fold validation`;
-  if (linearRmseValue) linearRmseValue.textContent = `${rmseFormat.format(state.linearRmse)} ms`;
+  if (cvRmseValue) cvRmseValue.textContent = state.rmse == null ? "—" : `${rmseFormat.format(state.rmse)} ms`;
+  if (cvRmseSub) cvRmseSub.textContent = state.rmseLabel || "Fit this model to calculate";
+  if (linearRmseValue) linearRmseValue.textContent = state.linearRmse == null ? "—" : `${rmseFormat.format(state.linearRmse)} ms`;
 
   if (fitChartTitle) fitChartTitle.textContent = `${modelLabel} response-time fit`;
   if (fitChartBadge) fitChartBadge.textContent = `${modelLabel} fit`;
   if (fitChartSubtitle) fitChartSubtitle.textContent = `Response time (ms)  ·  ${state.dataset}`;
 
   if (fitStatusTitle) {
-    fitStatusTitle.textContent = isLinear
-      ? "Linear baseline fitted"
-      : "Polynomial selected as final model";
+    fitStatusTitle.textContent = state.rmse == null ? "Fit a model to see results" : "Model fitted successfully";
   }
   if (fitStatusSub) {
-    fitStatusSub.textContent = isLinear
-      ? "Consider polynomial degree 2 to capture nonlinear latency."
-      : "Lower validation error than the linear fit.";
+    fitStatusSub.textContent = state.rmse == null
+      ? "Choose a dataset and regression model."
+      : "Run model comparison to calculate cross-validated error.";
   }
 
   if (fitInterpretationEyebrow) {
-    fitInterpretationEyebrow.textContent = isLinear
-      ? "BASELINE LINEAR TREND"
-      : "A BETTER FIT FOR NONLINEAR TRAFFIC";
+    fitInterpretationEyebrow.textContent = state.rmse == null
+      ? "ANALYSIS SUMMARY"
+      : isLinear ? "LINEAR MODEL FIT" : "POLYNOMIAL MODEL FIT";
   }
   if (fitInterpretationText) {
-    fitInterpretationText.textContent = isLinear
-      ? "The linear baseline captures overall direction, but underestimates latency at high packet rates."
-      : "The polynomial model explains the nonlinear trend more closely. Compare validation error, then inspect diagnostics.";
+    fitInterpretationText.textContent = state.rmse == null
+      ? "Run an analysis to see results from the selected dataset."
+      : "Fit statistics and plotted values are from the selected dataset. Run model comparison to evaluate cross-validated error.";
   }
 
-  drawFitChart(state.curve || SAMPLE_CURVE, isLinear);
+  if (state.curve) drawFitChart(state.curve, isLinear);
+  else if (fitChartContainer) fitChartContainer.textContent = "Run an analysis to display the fitted curve.";
 }
 
-function buildSampleResult(dataset, modelFamily, degree, predictorCount) {
-  const isLinear = modelFamily === "linear";
-  const predictorPenalty = Math.max(0, 4 - predictorCount) * 0.03;
-  const degreeBonus = !isLinear && degree === 3 ? 0.01 : 0;
+function firstRow(value) {
+  if (Array.isArray(value)) return value[0] || {};
+  return value && typeof value === "object" ? value : {};
+}
 
+async function readApiResponse(response) {
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(body?.error?.message || `Request failed (${response.status})`);
+  }
+  return body?.data;
+}
+
+async function loadDatasets() {
+  const response = await fetch("/api/datasets");
+  const datasets = await readApiResponse(response);
+  availableDatasets = Array.isArray(datasets) ? datasets : [];
+  if (!datasetSelect) return;
+
+  datasetSelect.textContent = "";
+  availableDatasets.forEach((dataset) => {
+    const option = document.createElement("option");
+    option.value = String(dataset.id);
+    option.textContent = `${dataset.name} · ${integerFormat.format(Number(dataset.rows || 0))} rows`;
+    datasetSelect.appendChild(option);
+  });
+
+  let selectedId = null;
+  try {
+    selectedId = localStorage.getItem("secstat.selectedDatasetId");
+  } catch (_error) {
+    // Storage is optional.
+  }
+  if (selectedId && availableDatasets.some((dataset) => String(dataset.id) === selectedId)) {
+    datasetSelect.value = selectedId;
+  }
+  if (availableDatasets.length === 0) {
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "Upload or simulate a dataset first";
+    datasetSelect.appendChild(option);
+  }
+}
+
+function plotCurve(rows) {
+  const records = Array.isArray(rows) ? rows : [];
+  const observed = records.filter((row) => row.series === "observed");
+  const fitted = records.filter((row) => row.series === "fitted");
+  if (!fitted.length) return null;
   return {
-    dataset,
-    modelFamily,
-    folds: 5,
-    adjustedR2: isLinear
-      ? Math.max(0.55, 0.74 - predictorPenalty)
-      : Math.min(0.95, Math.max(0.65, 0.87 + degreeBonus - predictorPenalty)),
-    cvRmse: isLinear ? 31.2 : degree === 3 ? 17.9 : degree === 4 ? 18.8 : 18.4,
-    linearRmse: 31.2,
-    curve: SAMPLE_CURVE,
+    predictor: records.find((row) => row.series === "fitted")?.predictor,
+    response: records.find((row) => row.series === "fitted")?.response,
+    observed: { x: observed.map((row) => Number(row.x)), y: observed.map((row) => Number(row.y)) },
+    linear: { x: fitted.map((row) => Number(row.x)), y: fitted.map((row) => Number(row.y)) },
+    fitted: { x: fitted.map((row) => Number(row.x)), y: fitted.map((row) => Number(row.y)) },
   };
 }
 
@@ -210,6 +256,11 @@ predictorPills.forEach((pill) => {
 if (modelFamilySelect) {
   modelFamilySelect.addEventListener("change", syncDegreeControl);
 }
+if (datasetSelect) {
+  datasetSelect.addEventListener("change", () => {
+    try { localStorage.setItem("secstat.selectedDatasetId", datasetSelect.value); } catch (_error) {}
+  });
+}
 
 if (regressionForm) {
   regressionForm.addEventListener("submit", async (event) => {
@@ -222,7 +273,16 @@ if (regressionForm) {
     }
     if (fitError) fitError.hidden = true;
 
-    const dataset = datasetSelect?.value || "sim_seed42";
+    const datasetId = Number(datasetSelect?.value);
+    const selectedDataset = availableDatasets.find((item) => Number(item.id) === datasetId);
+    if (!Number.isInteger(datasetId) || !selectedDataset) {
+      if (fitError) {
+        fitError.textContent = "Upload or generate a dataset before fitting a model.";
+        fitError.hidden = false;
+      }
+      return;
+    }
+    const dataset = selectedDataset.name;
     const target = targetSelect?.value || "Response_Time";
     const modelFamily = modelFamilySelect?.value || "polynomial";
     const degree = modelFamily === "linear" ? 1 : Number.parseInt(degreeSelect?.value || "2", 10);
@@ -230,39 +290,79 @@ if (regressionForm) {
     if (fitModelButton) fitModelButton.disabled = true;
 
     try {
-      const response = await fetch("/api/analysis/regression", {
+      const analysisType = modelFamily === "polynomial"
+        ? "polynomial-regression"
+        : predictors.length === 1 ? "simple-regression" : "multiple-regression";
+      const params = analysisType === "polynomial-regression"
+        ? { response: target, predictor: predictors[0], additional_predictors: predictors.slice(1), degree }
+        : analysisType === "simple-regression"
+          ? { response: target, predictor: predictors[0] }
+          : { response: target, predictors };
+
+      const response = await fetch(`/api/analysis/${analysisType}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          dataset_name: dataset,
-          target,
-          model_family: modelFamily,
-          degree,
-          predictors,
-          cv_folds: 5,
+          dataset_id: datasetId,
+          params,
         }),
       });
-
-      if (!response.ok) {
-        throw new Error("Using sample regression values");
+      const data = await readApiResponse(response);
+      const fit = firstRow(data?.result?.fit);
+      const modelId = data?.model_id;
+      const effectiveFamily = analysisType === "polynomial-regression" ? "polynomial" : "linear";
+      let curve = null;
+      if (modelId) {
+        try {
+          const plotResponse = await fetch("/api/analysis/regression-plot", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              dataset_id: datasetId,
+              params: { model_id: modelId, predictor: predictors[0], response: target, points: 100 },
+            }),
+          });
+          const plotData = await readApiResponse(plotResponse);
+          curve = plotCurve(plotData?.result);
+        } catch (_plotError) {
+          // Fitting succeeded; report the chart issue without replacing actual fit metrics.
+        }
       }
 
-      const result = await response.json();
-      const data = result?.data || {};
-
-      updateRegressionUI({
+      const state = {
         dataset,
-        modelFamily,
-        folds: Number(data.cv_folds ?? 5),
-        adjustedR2: Number(data.adjusted_r2 ?? (modelFamily === "linear" ? 0.74 : 0.87)),
-        cvRmse: Number(data.cv_rmse ?? (modelFamily === "linear" ? 31.2 : 18.4)),
-        linearRmse: Number(data.linear_rmse ?? 31.2),
-        curve: data.curve || SAMPLE_CURVE,
-      });
-    } catch {
-      updateRegressionUI(buildSampleResult(dataset, modelFamily, degree, predictors.length));
+        modelFamily: effectiveFamily,
+        adjustedR2: Number(fit.adj_r_squared),
+        rmse: Number.isFinite(Number(fit.sigma)) ? Number(fit.sigma) : null,
+        rmseLabel: "Residual standard error; run comparison for CV RMSE",
+        curve: curve ? { ...curve, predictor: predictors[0], response: target } : null,
+      };
+      updateRegressionUI(state);
+      if (!curve && fitChartContainer) fitChartContainer.textContent = "Model fitted; regression plot data is unavailable.";
+
+      let runSnapshot = {
+        dataset: { id: datasetId, name: dataset, rows: selectedDataset.rows },
+        run: data.run || {},
+        model_id: modelId,
+        result: data.result || {},
+        plot_data: curve ? [
+          ...curve.observed.x.map((x, index) => ({ series: "observed", x, y: curve.observed.y[index] })),
+          ...curve.fitted.x.map((x, index) => ({ series: "fitted", x, y: curve.fitted.y[index] })),
+        ] : [],
+      };
+      window.dispatchEvent(new CustomEvent("secstat:analysis-completed", { detail: runSnapshot }));
+      try {
+        localStorage.setItem("secstat.latestAnalysis", JSON.stringify(runSnapshot));
+        localStorage.setItem("secstat.latestModelId", String(modelId || ""));
+      } catch (_error) {}
+    } catch (error) {
+      if (fitError) {
+        fitError.textContent = error.message || "Analysis failed. Check the selected dataset and model inputs.";
+        fitError.hidden = false;
+      }
+      if (fitStatusTitle) fitStatusTitle.textContent = "Analysis failed";
     } finally {
       if (fitModelButton) fitModelButton.disabled = false;
     }
@@ -271,4 +371,10 @@ if (regressionForm) {
 
 syncPredictorPills();
 syncDegreeControl();
-updateRegressionUI(buildSampleResult("sim_seed42", "polynomial", 2, 4));
+updateRegressionUI({ dataset: "No dataset selected", modelFamily: "polynomial", adjustedR2: 0, rmse: null, rmseLabel: "Fit a model to see results", curve: null });
+loadDatasets().catch((error) => {
+  if (fitError) {
+    fitError.textContent = error.message || "Could not load datasets.";
+    fitError.hidden = false;
+  }
+});

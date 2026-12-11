@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import re
+import io
 import tempfile
 import unittest
 from pathlib import Path
 
 from backend.app import create_app
+from backend import database
 from backend.config import ANALYSIS_TYPES, PREDICTION_SCRIPT
 from backend.utils.helpers import resolve_storage_path
 
@@ -134,6 +136,88 @@ class BackendConfigurationTests(unittest.TestCase):
             )
             self.assertEqual(missing_model.status_code, 404)
             self.assertEqual(missing_model.get_json()["error"]["code"], "not_found")
+
+    def test_dataset_and_report_endpoints_use_the_services(self):
+        csv_text = "Packet_Rate,Bandwidth,Active_Connections,CPU_Usage,Response_Time,Traffic_Level\n"
+        csv_text += "".join(
+            f"{100 + index},20,{10 + index},30,{50 + index},Normal\n"
+            for index in range(12)
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            app = self._create_app(Path(directory))
+            client = app.test_client()
+
+            uploaded = client.post(
+                "/api/datasets",
+                data={"file": (io.BytesIO(csv_text.encode("utf-8")), "fixture.csv")},
+                content_type="multipart/form-data",
+            )
+            self.assertEqual(uploaded.status_code, 201)
+            dataset = uploaded.get_json()["data"]
+            self.assertEqual(dataset["kind"], "raw")
+            self.assertEqual(dataset["source"], "uploaded")
+            self.assertEqual(dataset["rows"], 12)
+
+            datasets = client.get("/api/datasets?source=uploaded")
+            self.assertEqual(datasets.status_code, 200)
+            self.assertEqual(datasets.get_json()["data"][0]["id"], dataset["id"])
+
+            preview = client.get(f"/api/datasets/{dataset['id']}/preview?limit=2")
+            self.assertEqual(preview.status_code, 200)
+            self.assertEqual(len(preview.get_json()["data"]["rows"]), 2)
+
+            summary = client.get(f"/api/datasets/{dataset['id']}/summary")
+            self.assertEqual(summary.status_code, 200)
+            self.assertEqual(summary.get_json()["data"]["rows"], 12)
+
+            with app.app_context():
+                run = database.create_analysis_run(dataset["id"], "descriptive", {})
+                database.finish_analysis_run(
+                    run["id"], status="succeeded", result={"statistics": []}, duration_ms=1
+                )
+
+            created = client.post(
+                "/api/reports",
+                json={"title": "Fixture report", "run_ids": [run["id"]], "format": "markdown"},
+            )
+            self.assertEqual(created.status_code, 201)
+            report = created.get_json()["data"]
+            self.assertEqual(report["format"], "markdown")
+            self.assertEqual(report["status"], "ready")
+
+            download = client.get(report["download_url"])
+            self.assertEqual(download.status_code, 200)
+            self.assertIn(b"Fixture report", download.data)
+
+            html_download = client.get(f"{report['download_url']}?format=html")
+            self.assertEqual(html_download.status_code, 200)
+            self.assertIn(b"<html", html_download.data.lower())
+
+            deleted = client.delete(f"/api/reports/{report['id']}")
+            self.assertEqual(deleted.status_code, 204)
+
+            self.assertEqual(client.get("/api/reports").get_json()["data"], [])
+            raw_delete = client.delete(f"/api/datasets/{dataset['id']}")
+            self.assertEqual(raw_delete.status_code, 409)
+
+    def test_simulation_routes_return_defaults_and_generate_dataset(self):
+        with tempfile.TemporaryDirectory() as directory:
+            app = self._create_app(Path(directory))
+            client = app.test_client()
+
+            options = client.get("/api/simulation/scenarios")
+            self.assertEqual(options.status_code, 200)
+            self.assertEqual(options.get_json()["data"]["limits"]["min_rows"], 30)
+
+            generated = client.post(
+                "/api/simulation/generate",
+                json={"n_rows": 30, "seed": 17},
+            )
+            self.assertEqual(generated.status_code, 201, generated.get_json())
+            payload = generated.get_json()["data"]
+            self.assertEqual(payload["dataset"]["rows"], 30)
+            self.assertEqual(payload["dataset"]["simulation"]["seed"], 17)
+            self.assertEqual(payload["preview"]["total_rows"], 30)
 
 
 if __name__ == "__main__":

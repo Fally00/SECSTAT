@@ -133,6 +133,9 @@ if (generatorForm) {
       }
 
       updateSimulationResults(result.data);
+      if (result.data?.dataset?.id != null) {
+        try { localStorage.setItem("secstat.selectedDatasetId", String(result.data.dataset.id)); } catch (_error) {}
+      }
     } catch (error) {
       if (datasetStatusDisplay) {
         datasetStatusDisplay.textContent = error.message || "Failed to generate dataset";

@@ -398,6 +398,13 @@ button:disabled {
   line-height: 1.5;
 }
 
+.dataset-action-link {
+  color: var(--emerald-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .form-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

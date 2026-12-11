@@ -95,6 +95,8 @@ const TRAFFIC_SCENARIOS = {
 };
 
 let activeLevel = "high";
+let selectedModel = null;
+let loadLevelConfig = null;
 
 function formatMs(value) {
   return `${decimalFormat.format(Number(value ?? 0))} ms`;
@@ -158,7 +160,10 @@ function renderScenarioPrediction(level, prediction) {
   if (!scenario) return;
 
   if (scenarioStatusPill) {
-    scenarioStatusPill.textContent = scenario.statusText;
+    const predictedLevel = prediction.loadLevel
+      ? prediction.loadLevel.charAt(0).toUpperCase() + prediction.loadLevel.slice(1)
+      : scenario.label;
+    scenarioStatusPill.textContent = `${predictedLevel} server load`;
     scenarioStatusPill.dataset.level = level;
   }
   if (scenarioResponseValue) {
@@ -176,58 +181,53 @@ function renderScenarioPrediction(level, prediction) {
 }
 
 async function fetchPrediction(inputs) {
-  try {
-    const response = await fetch("/api/prediction", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "polynomial-regression",
-        inputs,
-      }),
-    });
-
-    const result = await response.json();
-    if (!response.ok || !result?.data) return null;
-
-    const data = result.data;
-    const predicted = Number(data.predicted_response_time ?? data.prediction);
-    const interval = data.confidence_interval || data.interval || {};
-    const low = Number(interval.lower ?? interval.low);
-    const high = Number(interval.upper ?? interval.high);
-
-    if (!Number.isFinite(predicted)) return null;
-
-    return {
-      responseTime: predicted,
-      intervalLow: Number.isFinite(low) ? low : predicted * 0.85,
-      intervalHigh: Number.isFinite(high) ? high : predicted * 1.15,
-      modelNote: data.in_training_range === false
-        ? "Polynomial model · Outside training range"
-        : "Polynomial model · Within training range",
-    };
-  } catch (_error) {
-    return null;
-  }
+  if (!selectedModel) throw new Error("Fit a predictable model in the Regression lab first.");
+  const modelInputs = Object.fromEntries(
+    selectedModel.predictors.map((name) => [name, inputs[name]])
+  );
+  const response = await fetch("/api/prediction", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model_id: selectedModel.id, inputs: modelInputs }),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body?.error?.message || `Prediction failed (${response.status})`);
+  const data = body?.data;
+  const interval = data?.interval || {};
+  const predicted = Number(data?.predicted_response_time_ms);
+  if (!Number.isFinite(predicted)) throw new Error("Prediction did not return a valid response time.");
+  return {
+    responseTime: predicted,
+    intervalLow: Number(interval.lower),
+    intervalHigh: Number(interval.upper),
+    modelNote: `${selectedModel.label || selectedModel.type} - ${data.load_level?.label || "load level unavailable"}`,
+    guidanceNote: (data.warnings || []).map((warning) => warning.message || warning).join(" ") || "Prediction uses the selected fitted model.",
+    loadLevel: data.load_level?.label,
+  };
 }
 
 async function selectTrafficLevel(level) {
   const scenario = TRAFFIC_SCENARIOS[level];
   if (!scenario) return;
-
   activeLevel = level;
   renderScenarioMetrics(scenario.inputs);
   renderThresholdSelection(level);
   renderLoadBands(level, scenario.inputs.Packet_Rate);
-  renderScenarioPrediction(level, scenario.fallback);
-
-  const livePrediction = await fetchPrediction(scenario.inputs);
-  if (livePrediction && activeLevel === level) {
-    renderScenarioPrediction(level, {
-      ...scenario.fallback,
-      ...livePrediction,
-    });
+  if (scenarioResponseValue) scenarioResponseValue.textContent = "-";
+  if (scenarioInterval) scenarioInterval.textContent = "Calculating prediction...";
+  try {
+    const prediction = await fetchPrediction(scenario.inputs);
+    if (activeLevel !== level) return;
+    renderScenarioPrediction(level, prediction);
+    const band = loadLevelConfig?.bands?.find((item) => item.label === prediction.loadLevel);
+    if (bandSummary && band) {
+      const upper = band.max == null ? "open" : band.max;
+      bandSummary.textContent = `Predicted response falls in the ${prediction.loadLevel} band (${band.min} to ${upper} ${loadLevelConfig.unit}).`;
+    }
+  } catch (error) {
+    if (scenarioResponseValue) scenarioResponseValue.textContent = "-";
+    if (scenarioInterval) scenarioInterval.textContent = "No live prediction available.";
+    if (scenarioModelNote) scenarioModelNote.textContent = error.message;
   }
 }
 
@@ -241,4 +241,31 @@ loadBands.forEach((band) => {
   band.addEventListener("click", () => {
     selectTrafficLevel(band.dataset.level);
   });
+});
+
+
+async function initializeTrafficLevels() {
+  const [modelsResponse, levelsResponse] = await Promise.all([
+    fetch("/api/analysis/models?predictable=true"),
+    fetch("/api/prediction/load-levels"),
+  ]);
+  const modelsBody = await modelsResponse.json().catch(() => ({}));
+  const levelsBody = await levelsResponse.json().catch(() => ({}));
+  if (!modelsResponse.ok) throw new Error(modelsBody?.error?.message || "Could not load fitted models.");
+  if (!levelsResponse.ok) throw new Error(levelsBody?.error?.message || "Could not load load-level bands.");
+  const models = Array.isArray(modelsBody?.data) ? modelsBody.data : [];
+  const supportedInputs = new Set(Object.keys(TRAFFIC_SCENARIOS.high.inputs));
+  const compatible = models.filter((item) => Array.isArray(item.predictors) && item.predictors.every((name) => supportedInputs.has(name)));
+  selectedModel = compatible.find((item) => item.type === "polynomial-regression") || compatible[0] || null;
+  loadLevelConfig = levelsBody?.data || null;
+  if (!selectedModel) throw new Error("No fitted model uses the traffic scenario input fields. Fit a compatible regression first.");
+  await selectTrafficLevel(activeLevel);
+}
+
+if (scenarioResponseValue) scenarioResponseValue.textContent = "…";
+if (scenarioInterval) scenarioInterval.textContent = "Loading fitted model...";
+initializeTrafficLevels().catch((error) => {
+  if (scenarioResponseValue) scenarioResponseValue.textContent = "-";
+  if (scenarioInterval) scenarioInterval.textContent = "No live prediction available.";
+  if (scenarioModelNote) scenarioModelNote.textContent = error.message;
 });

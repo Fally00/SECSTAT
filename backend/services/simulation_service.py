@@ -12,7 +12,7 @@ run gets a private temporary copy of the config in which only `seed`,
 folder) are changed. The generator code and the model equations stay untouched.
 """
 
-from _future_ import annotations
+from __future__ import annotations
 import hashlib
 import importlib.util
 import json

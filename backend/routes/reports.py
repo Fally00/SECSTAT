@@ -1,91 +1,124 @@
-# API route handlers for generating, listing, and downloading statistical research reports.
-"""Report routes, mounted at /api/reports.
+"""Report creation, listing, export, and deletion endpoints."""
 
-    GET    /                   list reports (limit, offset)
-    POST   /                   generate a report from stored runs
-    GET    /<id>               one report
-    GET    /<id>/download      the report file, as an attachment
-    DELETE /<id>               delete a report
+from io import BytesIO
 
-Service interface expected from backend/services/report_service.py (M4).
-"Not found" is signalled by returning None / False; unknown run ids are raised
-by the service as ApiError 422.
+from flask import Blueprint, request, send_file
 
-    list_reports(limit, offset)             -> (items, total)
-    create_report(title, run_ids, report_format) -> report dict
-    get_report(report_id)                   -> report dict | None
-    get_report_file(report_id)              -> (path, report_format, title) | None
-    delete_report(report_id)                -> True | False
-
-Download safety: the file is looked up by report id only. The service returns
-a path, and this route refuses to serve it unless it resolves inside
-config.REPORTS_GENERATED_DIR. The download filename is built from the title,
-never taken from the request. HTML reports include user-supplied titles, so
-report_service must escape them when rendering.
-
-Until a service function exists, non-production environments answer with
-fixtures from docs/API_CONTRACT.md and add the header "X-SECSTAT-Mock: 1".
-In production a missing service gives 501 not_implemented.
-"""
-
-import importlib
-import logging
-from datetime import datetime, timezone
-from pathlib import Path
-
-from flask import Blueprint, Response, current_app, make_response, request, send_file
-from werkzeug.utils import secure_filename
-
+from backend import database
 from backend.app import ApiError, ok
+from backend.services import report_service
 
 bp = Blueprint("reports", __name__)
-log = logging.getLogger("secstat")
-
-_BODY_FIELDS = {"title", "run_ids", "format"}
-_MIME = {"html": "text/html", "markdown": "text/markdown"}
-_EXT = {"html": ".html", "markdown": ".md"}
+_BODY_FIELDS = {"title", "run_ids", "format", "dataset_id", "model_ids", "figures", "notes"}
 
 
-# --------------------------------------------------------------------------
-# Plumbing
-# --------------------------------------------------------------------------
-
-def _service(func_name):
+def _query_int(name: str, default: int, minimum: int = 0) -> int:
+    raw = request.args.get(name)
+    if raw is None:
+        return default
     try:
-        module = importlib.import_module("backend.services.report_service")
-    except ImportError:
-        return None
-    return getattr(module, func_name, None)
+        value = int(raw)
+    except ValueError:
+        raise ApiError("validation_error", f"{name} must be an integer.", 422) from None
+    if str(value) != raw.strip() or value < minimum:
+        raise ApiError("validation_error", f"{name} must be at least {minimum}.", 422)
+    return value
 
 
-def _run(func_name, mock, **kwargs):
-    """Return (result, is_mock)."""
-    func = _service(func_name)
-    if func is not None:
-        return func(**kwargs), False
-    if current_app.config["ENV"] == "production":
-        raise ApiError("not_implemented", f"report_service.{func_name} is not implemented.", 501)
-    return mock(), True
+def _json_object() -> dict:
+    if not request.is_json:
+        raise ApiError("bad_request", "Request body must be JSON.", 400)
+    body = request.get_json(silent=False)
+    if not isinstance(body, dict):
+        raise ApiError("bad_request", "Request body must be a JSON object.", 400)
+    unknown = set(body) - _BODY_FIELDS
+    if unknown:
+        raise ApiError("validation_error", "Request has invalid fields.", 422, {
+            "fields": {field: "is not supported" for field in sorted(unknown)}
+        })
+    return body
 
 
-def _send(data, mocked, status=200, meta=None):
-    response = make_response(*ok(data, status, meta))
-    if mocked:
-        response.headers["X-SECSTAT-Mock"] = "1"
-    return response
+def _public_report(record: dict) -> dict:
+    return {
+        "id": record["id"],
+        "title": record["title"],
+        "format": record["report_format"],
+        "run_ids": record.get("run_ids") or [],
+        "model_ids": record.get("model_ids") or [],
+        "status": "ready",
+        "size_bytes": record["size_bytes"],
+        "created_at": record["created_at"],
+        "download_url": f"/api/reports/{record['id']}/download",
+    }
 
 
-def _now():
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+@bp.get("")
+def list_reports():
+    limit = _query_int("limit", 50)
+    offset = _query_int("offset", 0)
+    dataset_id = request.args.get("dataset_id")
+    items, total = report_service.list_reports(
+        limit=limit,
+        offset=offset,
+        dataset_id=dataset_id,
+    )
+    reports = [_public_report(item) for item in items]
+    return ok(reports, meta={"count": len(reports), "total": total, "limit": limit, "offset": offset})
 
 
-def _is_int(value):
-    return isinstance(value, int) and not isinstance(value, bool)
+@bp.post("")
+def create_report():
+    body = _json_object()
+    run_ids = body.get("run_ids")
+    if not isinstance(run_ids, list) or not run_ids:
+        raise ApiError("validation_error", "At least one run_id is required.", 422, {
+            "fields": {"run_ids": "must contain at least one run id"}
+        })
+
+    dataset_id = body.get("dataset_id")
+    if dataset_id is None:
+        try:
+            first_run_id = int(run_ids[0])
+        except (TypeError, ValueError):
+            raise ApiError("validation_error", "run_ids must contain integer ids.", 422) from None
+        run = database.get_analysis_run(first_run_id)
+        if run is None:
+            raise ApiError("validation_error", f"Run {first_run_id} does not exist.", 422)
+        dataset_id = run["dataset_id"]
+
+    record = report_service.create_report(
+        title=body.get("title"),
+        dataset_id=dataset_id,
+        report_format=body.get("format", "html"),
+        run_ids=run_ids,
+        model_ids=body.get("model_ids"),
+        figures=body.get("figures"),
+        notes=body.get("notes"),
+    )
+    return ok(_public_report(record), status=201)
 
 
-def _invalid(fields):
-    return ApiError("validation_error", "Request has invalid fields.", 422, {"fields": fields})
+@bp.get("/<int:report_id>/download")
+def download_report(report_id: int):
+    report_format = request.args.get("format")
+    content, mimetype, filename = report_service.export_report(report_id, report_format)
+    return send_file(
+        BytesIO(content),
+        mimetype=mimetype,
+        as_attachment=True,
+        download_name=filename,
+        max_age=0,
+    )
 
 
-def _not_found():
-    return ApiError("not_found", "Report not found.", 404)
+@bp.get("/<int:report_id>")
+def get_report(report_id: int):
+    record = report_service.get_report(report_id)
+    return ok(_public_report(record))
+
+
+@bp.delete("/<int:report_id>")
+def delete_report(report_id: int):
+    report_service.delete_report(report_id)
+    return ok(None, status=204)
