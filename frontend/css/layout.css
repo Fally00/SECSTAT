@@ -18,8 +18,8 @@
   width: 224px;
   min-width: 224px;
   flex-direction: column;
-  gap: 24px;
-  padding: 24px 16px;
+  gap: 32px;
+  padding: 32px 20px 24px;
   background: var(--pine);
   color: #ffffff;
 }
@@ -39,7 +39,7 @@
 
 .brand {
   display: block;
-  padding: 0 8px;
+  padding: 0;
 }
 
 .brand img,
@@ -55,34 +55,35 @@
   display: block;
   color: #ffffff;
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .brand span,
 .brand-tagline {
   display: block;
-  margin-top: 6px;
-  color: #cfe6da;
+  margin-top: 4px;
+  color: var(--mint);
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 9px;
-  letter-spacing: .06em;
+  font-size: 8px;
+  letter-spacing: .04em;
 }
 
 .navigation-heading,
 .nav-label {
-  margin: 0 8px 9px;
-  color: #cfe6da;
+  margin: 0 0 6px;
+  color: var(--mint);
   font-size: 10px;
-  letter-spacing: .12em;
+  font-weight: 600;
+  letter-spacing: .04em;
   text-transform: uppercase;
 }
 
 .navigation-list,
 .nav {
   display: grid;
-  gap: 4px;
+  gap: 6px;
 }
 
 .navigation,
@@ -93,13 +94,14 @@
 .navigation-link,
 .nav a {
   display: flex;
-  min-height: 42px;
+  min-height: 44px;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
+  gap: 12px;
+  padding: 0 12px;
   border-radius: 8px;
-  color: #e6f2ec;
+  color: var(--mint);
   font-size: 12px;
+  font-weight: 500;
   transition: background-color .16s ease, color .16s ease;
 }
 
@@ -124,48 +126,68 @@
 
 .sidebar-footer,
 .sidebar-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   margin-top: auto;
-  padding: 14px 8px 0;
-  border-top: 1px solid rgba(255, 255, 255, .16);
-  color: #cfe6da;
+  padding: 0;
+  color: var(--mint);
   font-size: 10px;
-  line-height: 1.6;
+  line-height: 1.45;
 }
 
 .project-card {
-  margin-bottom: 12px;
-  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 16px 12px;
   border-radius: 10px;
-  background: var(--pine-dark);
+  background: var(--ink);
 }
 
-.project-label,
-.project-description,
-.sidebar-copyright {
-  color: #cfe6da;
-  font-size: 10px;
+.project-label {
+  margin: 0;
+  color: var(--mint);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .04em;
 }
 
 .project-title {
-  margin: 5px 0;
-  font-size: 13px;
-  font-weight: 600;
+  margin: 0;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.project-description {
+  margin: 0;
+  color: var(--mint);
+  font-size: 9px;
+}
+
+.sidebar-copyright {
+  margin: 0;
+  color: var(--mint);
+  font-size: 10px;
 }
 
 .workspace {
   flex: 1;
   min-width: 0;
   margin-left: 224px;
-  padding: 24px clamp(20px, 3vw, 40px) 40px;
+  padding: 24px 32px 32px;
 }
 
 .workspace-header,
 .topline {
   display: flex;
+  min-height: 36px;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .workspace-account {
@@ -177,9 +199,12 @@
 
 .workspace-breadcrumb,
 .topline {
+  margin: 0;
   color: var(--sage);
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 10px;
-  letter-spacing: .08em;
+  font-weight: 500;
+  letter-spacing: .04em;
 }
 
 .topline {
@@ -189,67 +214,130 @@
 
 .page-heading {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 18px;
-  margin-bottom: 26px;
+  margin-bottom: 24px;
 }
 
 .page-heading-content {
+  display: flex;
   min-width: 0;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .main {
   min-width: 0;
-  padding: 25px clamp(18px, 3vw, 44px) 40px;
+  padding: 24px 32px 32px;
 }
 
 .page-head {
-  margin-bottom: 23px;
+  margin-bottom: 24px;
 }
+
+/* Shared page-level grids matching the 1152px Figma workspace */
 
 .dashboard-layout,
 .dashboard-main-grid,
 .datasets-layout,
 .datasets-detail-grid,
-.simulation-layout {
+.simulation-layout,
+.regression-layout,
+.regression-evaluation,
+.traffic-levels-layout,
+.traffic-levels-grid,
+.traffic-levels-bottom-grid,
+.diagnostics-layout,
+.diagnostics-middle-grid,
+.diagnostics-bottom-grid,
+.comparison-layout,
+.comparison-bottom-grid,
+.reports-layout,
+.reports-grid {
   display: grid;
-  gap: 18px;
+  gap: 20px;
 }
 
-.dashboard-layout {
+.dashboard-layout,
+.datasets-layout,
+.traffic-levels-layout,
+.diagnostics-layout,
+.comparison-layout,
+.reports-layout {
   grid-template-columns: minmax(0, 1fr);
 }
 
 .dashboard-main-grid {
-  grid-template-columns: minmax(0, 1.6fr) minmax(260px, .8fr);
+  grid-template-columns: minmax(0, 748fr) minmax(300px, 384fr);
+  align-items: start;
 }
 
 .dashboard-side-column {
   display: grid;
   align-content: start;
-  gap: 18px;
-}
-
-.datasets-layout,
-.datasets-detail-grid {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.simulation-layout {
-  grid-template-columns: minmax(300px, .8fr) minmax(0, 1.2fr);
-  align-items: start;
-}
-
-.results-panel {
-  display: grid;
-  gap: 16px;
+  gap: 20px;
   min-width: 0;
 }
 
-@media (max-width: 1000px) {
+.simulation-layout,
+.regression-layout {
+  grid-template-columns: minmax(320px, 384px) minmax(0, 1fr);
+  align-items: start;
+}
+
+.results-panel,
+.regression-evaluation {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.results-panel > .summary-grid,
+.regression-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.datasets-detail-grid {
+  grid-template-columns: minmax(300px, 466fr) minmax(0, 666fr);
+  align-items: stretch;
+}
+
+.traffic-levels-grid,
+.traffic-levels-bottom-grid,
+.diagnostics-middle-grid {
+  grid-template-columns: minmax(0, 748fr) minmax(300px, 384fr);
+  align-items: stretch;
+}
+
+.diagnostics-bottom-grid {
+  grid-template-columns: minmax(0, 550fr) minmax(0, 582fr);
+  align-items: stretch;
+}
+
+.comparison-bottom-grid {
+  grid-template-columns: minmax(0, 620fr) minmax(0, 512fr);
+  align-items: stretch;
+}
+
+.reports-grid {
+  grid-template-columns: minmax(320px, 428fr) minmax(0, 704fr);
+  align-items: stretch;
+}
+
+@media (max-width: 1080px) {
   .dashboard-main-grid,
-  .simulation-layout {
+  .simulation-layout,
+  .regression-layout,
+  .datasets-detail-grid,
+  .traffic-levels-grid,
+  .traffic-levels-bottom-grid,
+  .diagnostics-middle-grid,
+  .diagnostics-bottom-grid,
+  .comparison-bottom-grid,
+  .reports-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -265,7 +353,7 @@
     min-width: 0;
     max-height: none;
     gap: 14px;
-    padding: 14px 16px;
+    padding: 16px;
   }
 
   .app-layout .brand {
@@ -286,7 +374,7 @@
 
   .workspace {
     margin-left: 0;
-    padding: 22px 16px 32px;
+    padding: 20px 16px 32px;
   }
 
   .app:not(body) {
@@ -299,7 +387,7 @@
     min-width: 0;
     height: auto;
     gap: 14px;
-    padding: 14px 16px;
+    padding: 16px;
   }
 
   .app:not(body) > .main {
@@ -311,6 +399,11 @@
   .topline {
     align-items: flex-start;
   }
+
+  .results-panel > .summary-grid,
+  .regression-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 520px) {
@@ -318,10 +411,7 @@
     gap: 6px;
   }
 
-  .page-heading {
-    flex-direction: column;
-  }
-
+  .page-heading,
   .topline {
     flex-direction: column;
   }

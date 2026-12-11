@@ -198,4 +198,42 @@
               </article>
             </div>
 
+            <section class="card chart-card">
+              <header class="card-header card-header-split">
+                <div class="card-header-content">
+                  <h2 class="card-title" id="fit-chart-title">Polynomial response-time fit</h2>
+                  <p class="card-description" id="fit-chart-subtitle">Response time (ms) · sim_seed42</p>
+                </div>
+
+                <span class="badge badge-accent" id="fit-chart-badge">Polynomial fit</span>
+              </header>
+
+              <div class="chart-container" id="fitChart" aria-label="Response-time regression fit chart"></div>
+
+              <div class="chart-legend" aria-label="Chart legend">
+                <span class="legend-item">
+                  <span class="legend-marker legend-marker-dot" aria-hidden="true">●</span>
+                  Observed data
+                </span>
+                <span class="legend-item">
+                  <span class="legend-marker legend-marker-dashed" aria-hidden="true">--</span>
+                  Linear baseline
+                </span>
+                <span class="legend-item legend-item-accent">
+                  Polynomial fit
+                </span>
+              </div>
+
+              <div class="callout callout-accent">
+                <p class="callout-title" id="fit-interpretation-eyebrow">A BETTER FIT FOR NONLINEAR TRAFFIC</p>
+                <p class="callout-description" id="fit-interpretation-text">
+                  The polynomial model explains the nonlinear trend more closely. Compare validation error, then inspect diagnostics.
+                </p>
+              </div>
+            </section>
+          </section>
+        </div>
+      </main>
+    </div>
+  </body>
 </html>

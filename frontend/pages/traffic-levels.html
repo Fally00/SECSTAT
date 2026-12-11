@@ -169,4 +169,69 @@
               <p class="scenario-response-label">Predicted response time</p>
             </div>
 
+            <p class="scenario-meta" id="scenario-interval">95% interval: 205.1–275.9 ms</p>
+            <p class="scenario-model-note" id="scenario-model-note">Polynomial model · Within training range</p>
+            <p class="scenario-guidance" id="scenario-guidance-note">
+              Watch CPU and bandwidth as traffic moves toward the critical band.
+            </p>
+          </aside>
+        </div>
+
+        <div class="traffic-levels-bottom-grid">
+          <section class="card">
+            <header class="card-header">
+              <h2 class="card-title">Where this scenario sits</h2>
+              <p class="card-description" id="band-summary">
+                5,000 packets/s falls within the illustrative high-load band.
+              </p>
+            </header>
+
+            <div class="load-bands" role="group" aria-label="Traffic load bands">
+              <button class="load-band" type="button" data-level="low" aria-pressed="false">
+                <span class="load-band-name">Low</span>
+                <span class="load-band-range">0–1,999 / s</span>
+              </button>
+              <button class="load-band" type="button" data-level="moderate" aria-pressed="false">
+                <span class="load-band-name">Moderate</span>
+                <span class="load-band-range">2,000–3,999 / s</span>
+              </button>
+              <button class="load-band load-band-active" type="button" data-level="high" aria-pressed="true">
+                <span class="load-band-name">High ●</span>
+                <span class="load-band-range">4,000–6,999 / s</span>
+              </button>
+              <button class="load-band" type="button" data-level="critical" aria-pressed="false">
+                <span class="load-band-name">Critical</span>
+                <span class="load-band-range">7,000+ / s</span>
+              </button>
+            </div>
+
+            <p class="card-note">Ranges are illustrative, not operational alerting rules.</p>
+          </section>
+
+          <aside class="card">
+            <h2 class="card-title">Before setting production limits</h2>
+
+            <ol class="guidance-list">
+              <li class="guidance-item">
+                <span class="guidance-index">01</span>
+                <span>Validate thresholds with your workload.</span>
+              </li>
+              <li class="guidance-item">
+                <span class="guidance-index">02</span>
+                <span>Review latency alongside resource use.</span>
+              </li>
+              <li class="guidance-item">
+                <span class="guidance-index">03</span>
+                <span>Refit when traffic patterns change.</span>
+              </li>
+            </ol>
+
+            <p class="guidance-footnote">SAMPLE DATA · NO LIVE MONITORING</p>
+          </aside>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="../js/traffic-levels.js" defer></script>
+</body>
 </html>
