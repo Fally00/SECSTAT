@@ -210,15 +210,55 @@ def _is_scalar(value: Any) -> bool:
     return value is None or isinstance(value, (str, int, float, bool))
 
 
+_LABELS = {
+    "r_squared": "R²",
+    "adj_r_squared": "Adjusted R²",
+    "std_error": "Std. Error",
+    "t_value": "t-value",
+    "p_value": "p-value",
+    "f_statistic": "F-statistic",
+    "df_model": "Model df",
+    "df_residual": "Residual df",
+    "cv_rmse": "CV RMSE (ms)",
+    "nested_test_p_value": "Nested F-test p",
+    "adjusted_p_value": "Adjusted p-value",
+    "cooks_distance": "Cook's distance",
+    "standardized_residual": "Std. residual",
+    "intercept_pct": "Intercept (%)",
+    "load_coefficient_pct": "Load coeff. (%)",
+    "noise_sd_pct": "Noise SD (%)",
+    "intercept_ms": "Intercept (ms)",
+    "load_coefficient_ms": "Load coeff. (ms)",
+    "cpu_coefficient_ms": "CPU coeff. (ms)",
+    "noise_sd_ms": "Noise SD (ms)",
+    "coefficient_ms": "Saturation coeff. (ms)",
+    "reference_quantile": "Reference quantile",
+    "simulation_model": "Simulation Model",
+    "cpu_usage": "CPU Usage Model",
+    "response_time": "Response Time Model",
+    "valid_ranges": "Valid Ranges",
+    "load_index": "Load Index",
+}
+
+
+def _human_label(key: str) -> str:
+    text = str(key)
+    if text in _LABELS:
+        return _LABELS[text]
+    if "_" in text and not any(ch.isupper() for ch in text):
+        return text.replace("_", " ").capitalize()
+    return text
+
+
 def _fmt(value: Any) -> str:
     if value is None:
         return "—"
     if isinstance(value, bool):
-        return "true" if value else "false"
+        return "Yes" if value else "No"
     if isinstance(value, int):
         return str(value)
     if isinstance(value, float):
-        return f"{value:.6g}" if math.isfinite(value) else "—"
+        return f"{value:.4g}" if math.isfinite(value) else "—"
     return str(value)
 
 
@@ -235,12 +275,12 @@ def _value_blocks(value: Any, level: int = 4, depth: int = 0) -> list[tuple]:
 
     if isinstance(value, dict):
         blocks: list[tuple] = []
-        flat = [(str(key), _fmt(item)) for key, item in value.items() if _is_scalar(item)]
+        flat = [(_human_label(key), _fmt(item)) for key, item in value.items() if _is_scalar(item)]
         if flat:
             blocks.append(("kv", flat))
         for key, item in value.items():
             if not _is_scalar(item):
-                blocks.append(("h", level, str(key)))
+                blocks.append(("h", level, _human_label(key)))
                 blocks.extend(_value_blocks(item, level + 1, depth + 1))
         return blocks or [("p", "(empty)")]
 
@@ -261,7 +301,8 @@ def _value_blocks(value: Any, level: int = 4, depth: int = 0) -> list[tuple]:
                     if key not in headers:
                         headers.append(key)
             headers = headers[:MAX_COLUMNS]
-            blocks.append(("table", headers, [[_fmt(r.get(h)) for h in headers] for r in records]))
+            display_headers = [_human_label(h) for h in headers]
+            blocks.append(("table", display_headers, [[_fmt(r.get(h)) for h in headers] for r in records]))
         else:
             for index, item in enumerate(shown, start=1):
                 blocks.append(("h", level, f"Item {index}"))
@@ -342,11 +383,24 @@ def _document_blocks(doc: dict[str, Any]) -> list[tuple]:
     if not doc["analyses"]:
         blocks.append(("p", "No analyses were included."))
     for run in doc["analyses"]:
+        if run["analysis_type"] == "regression-plot" and isinstance(run["result"], list):
+            obs = [r for r in run["result"] if isinstance(r, dict) and r.get("series") == "observed"]
+            fit = [r for r in run["result"] if isinstance(r, dict) and r.get("series") == "fitted"]
+            xs = [float(r["x"]) for r in fit if isinstance(r.get("x"), (int, float))]
+            ys = [float(r["y"]) for r in fit if isinstance(r.get("y"), (int, float))]
+            result_blocks = [("kv", _pairs(
+                ("Observed points", len(obs)),
+                ("Fitted curve points", len(fit)),
+                ("Predictor range", f"{_fmt(min(xs))} to {_fmt(max(xs))}" if xs else "—"),
+                ("Fitted response range", f"{_fmt(min(ys))} to {_fmt(max(ys))} ms" if ys else "—"),
+            ))]
+        else:
+            result_blocks = _value_blocks(run["result"], 5)
         blocks += [
             ("h", 3, f"{run['analysis_type']} (run #{run['id']})"),
             ("kv", _pairs(("Executed", run["created_at"]), ("Duration (ms)", run["duration_ms"]))),
             ("h", 4, "Parameters"), *_value_blocks(run["parameters"], 5),
-            ("h", 4, "Results"), *_value_blocks(run["result"], 5),
+            ("h", 4, "Results"), *result_blocks,
         ]
 
     # ---- models ----
@@ -368,7 +422,13 @@ def _document_blocks(doc: dict[str, Any]) -> list[tuple]:
             # M5 stores the same result on the run and on the model; print it once.
             blocks.append(("p", f"Full results: see analysis run #{model['run_id']} above."))
         elif model["summary"]:
-            blocks += [("h", 4, "Summary"), *_value_blocks(model["summary"], 5)]
+            summary_body = (
+                {k: v for k, v in model["summary"].items() if k != "fit"}
+                if isinstance(model["summary"], dict) and model["metrics"]
+                else model["summary"]
+            )
+            if summary_body:
+                blocks += [("h", 4, "Summary"), *_value_blocks(summary_body, 5)]
 
     # ---- figures / notes / caveats ----
     if doc["figures"]:
@@ -416,16 +476,30 @@ def _blocks_to_markdown(blocks: list[tuple]) -> str:
 
 
 _HTML_CSS = """
-:root{color-scheme:light dark;--bg:#fff;--fg:#1c1c1e;--muted:#6b6b70;--line:#d8d8dc;--head:#f2f2f5}
-@media (prefers-color-scheme:dark){:root{--bg:#18181b;--fg:#ececf0;--muted:#a0a0a8;--line:#3a3a40;--head:#26262b}}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:60rem;margin:0 auto;padding:2rem 1.25rem 4rem}
-h1,h2,h3,h4,h5,h6{line-height:1.25;margin:1.8em 0 .6em}h1{margin-top:0}
-h2{border-bottom:1px solid var(--line);padding-bottom:.25em}
-table{border-collapse:collapse;margin:.8em 0;width:100%}
-th,td{border:1px solid var(--line);padding:.35em .6em;text-align:left;vertical-align:top;overflow-wrap:anywhere}
-th{background:var(--head)}.scroll{overflow-x:auto}
+@page{size:A4;margin:14mm 15mm}
+:root{color-scheme:light;--bg:#fff;--fg:#1e293b;--muted:#64748b;--line:#cbd5e1;--head:#f1f5f9;--accent:#166534}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:62rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1,h2,h3,h4,h5,h6{line-height:1.25;margin:1.3em 0 .45em;color:#0f172a;break-after:avoid;page-break-after:avoid}
+h1{margin-top:0;font-size:1.75rem;border-bottom:2px solid var(--accent);padding-bottom:.3em}
+h2{font-size:1.25rem;border-bottom:1px solid var(--line);padding-bottom:.22em;color:var(--accent)}
+h3{font-size:1.05rem}
+h4{font-size:.92rem;text-transform:uppercase;letter-spacing:.04em;color:#475569}
+table{border-collapse:collapse;margin:.6em 0 1em;width:100%;font-size:.9em}
+th,td{border:1px solid var(--line);padding:.42em .65em;text-align:left;vertical-align:top;overflow-wrap:break-word;word-break:normal}
+th{background:var(--head);font-weight:600;color:#0f172a;white-space:nowrap}
+table.kv-table th{width:28%;white-space:normal}
+table.kv-table td{overflow-wrap:anywhere}
+tr,figure{break-inside:avoid;page-break-inside:avoid}
+.scroll{overflow-x:auto}
 figure{margin:1.2em 0}img{max-width:100%;height:auto}figcaption,.missing{color:var(--muted);font-size:.9em}
+@media print{
+  body{font-size:9.5pt}
+  main{max-width:none;padding:0}
+  .scroll{overflow:visible}
+  table{font-size:8.5pt}
+}
 """
 
 
@@ -450,7 +524,7 @@ def _blocks_to_html(blocks: list[tuple], title: str) -> str:
             out.append(f"<p>{esc(str(block[1]))}</p>")
         elif kind == "kv":
             rows = "".join(f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in block[1])
-            out.append(f'<div class="scroll"><table><tbody>{rows}</tbody></table></div>')
+            out.append(f'<div class="scroll"><table class="kv-table"><tbody>{rows}</tbody></table></div>')
         elif kind == "table":
             head = "".join(f"<th>{esc(h)}</th>" for h in block[1])
             body = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in row) + "</tr>" for row in block[2])

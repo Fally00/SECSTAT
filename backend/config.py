@@ -1,6 +1,7 @@
 # Backend configuration settings, including file paths, database settings, R execution timeouts, and server load-level thresholds.
 
 import os
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -10,6 +11,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent  # repository root
 # --------------------------------------------------------------------------
 # Environment helpers
 # --------------------------------------------------------------------------
+
+def _default_rscript_path():
+    found = shutil.which("Rscript")
+    if found:
+        return found
+    r_root = Path(r"C:\Program Files\R")
+    if r_root.is_dir():
+        candidates = sorted(r_root.glob("R-*/bin/Rscript.exe"), reverse=True)
+        if candidates:
+            return str(candidates[0])
+    return "Rscript"
+
 
 def _env_str(name, default):
     value = os.environ.get(name)
@@ -180,7 +193,7 @@ class BaseConfig:
         self.ALLOWED_UPLOAD_EXTENSIONS = ("csv",)
 
         # R execution
-        self.RSCRIPT_PATH = _env_str("SECSTAT_RSCRIPT", "Rscript")
+        self.RSCRIPT_PATH = _env_str("SECSTAT_RSCRIPT", _default_rscript_path())
         self.R_TIMEOUT_SECONDS = _env_int("SECSTAT_R_TIMEOUT", 60, minimum=1)
 
         # Static data (see module-level definitions above)

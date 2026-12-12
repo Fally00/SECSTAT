@@ -52,7 +52,14 @@ run_request <- function() {
   call_args <- if (length(req$args)) req$args else list()
 
   if (is.list(call_args$new_data) && !is.data.frame(call_args$new_data)) {
-    call_args$new_data <- as.data.frame(call_args$new_data, stringsAsFactors = FALSE)
+    if (length(call_args$new_data) > 0 && is.list(call_args$new_data[[1]])) {
+      call_args$new_data <- do.call(
+        rbind,
+        lapply(call_args$new_data, as.data.frame, stringsAsFactors = FALSE)
+      )
+    } else {
+      call_args$new_data <- as.data.frame(call_args$new_data, stringsAsFactors = FALSE)
+    }
   }
 
   if (!is.null(req$data_path)) {
