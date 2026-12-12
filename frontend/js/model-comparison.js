@@ -155,10 +155,10 @@ function updateSummaryCards() {
 function updateErrorComparison() {
   const linear = getModelByKey("linear");
   const polynomial = getModelByKey("polynomial");
-  const maxScale = 35;
 
-  const linearRmse = Number(linear?.cvRmse ?? 31.2);
-  const polyRmse = Number(polynomial?.cvRmse ?? 18.4);
+  const linearRmse = Number(linear?.cvRmse ?? 0);
+  const polyRmse = Number(polynomial?.cvRmse ?? 0);
+  const maxScale = Math.max(linearRmse, polyRmse, 1) * 1.15;
   const linearWidth = Math.min(100, Math.max(0, (linearRmse / maxScale) * 100));
   const polyWidth = Math.min(100, Math.max(0, (polyRmse / maxScale) * 100));
   const difference = linearRmse - polyRmse;
@@ -179,14 +179,6 @@ function updateErrorComparison() {
     errorCallout.textContent = difference === 0
       ? "Both models have the same cross-validated error."
       : `${formatMs(Math.abs(difference))} ${difference > 0 ? "lower than" : "higher than"} the other model.`;
-  }
-
-  if (window.SECSTATCharts && typeof window.SECSTATCharts.compare === "function") {
-    window.SECSTATCharts.compare(
-      "compareChart",
-      [linear?.name || "Linear", polynomial?.name || "Polynomial"],
-      [linearRmse, polyRmse]
-    );
   }
 }
 
@@ -231,9 +223,12 @@ function selectModel(modelKey) {
   renderComparisonPage();
 }
 
-function clearComparison(message) {
+let pendingAutoFit = null;
+
+function clearComparison(message, autoFitInfo = null) {
   comparisonState.models = [];
   comparisonState.selectedKey = "";
+  pendingAutoFit = autoFitInfo;
   [modelsEvaluatedValue, selectedModelValue, bestRmseValue, rmseReductionValue].forEach((el) => {
     if (el) el.textContent = "-";
   });
@@ -243,12 +238,65 @@ function clearComparison(message) {
   if (comparisonRowsBody) comparisonRowsBody.textContent = "";
   if (errorCallout) errorCallout.textContent = message;
   if (selectionTitle) selectionTitle.textContent = message;
-  if (selectionDescription) selectionDescription.textContent = "Fit linear and polynomial models on the same dataset first.";
-  if (useSelectedModelButton) useSelectedModelButton.disabled = true;
+  if (selectionDescription) {
+    selectionDescription.textContent = autoFitInfo
+      ? "Click below to automatically fit the missing model(s) on this dataset and run the comparison."
+      : "Fit linear and polynomial models on the same dataset first.";
+  }
+  if (useSelectedModelButton) {
+    useSelectedModelButton.disabled = !autoFitInfo;
+    useSelectedModelButton.textContent = autoFitInfo ? "Fit missing models & compare  →" : "Use model  →";
+  }
   if (linearRmseLabel) linearRmseLabel.textContent = "-";
   if (polynomialRmseLabel) polynomialRmseLabel.textContent = "-";
   if (linearErrorBar) linearErrorBar.style.width = "0%";
   if (polynomialErrorBar) polynomialErrorBar.style.width = "0%";
+}
+
+async function fitMissingModels(info) {
+  if (!info || !info.datasetId) return;
+  if (useSelectedModelButton) {
+    useSelectedModelButton.disabled = true;
+    useSelectedModelButton.textContent = "Fitting models…";
+  }
+  try {
+    if (info.missingLinear) {
+      const resp = await fetch("/api/analysis/multiple-regression", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          dataset_id: Number(info.datasetId),
+          params: {
+            response: "Response_Time",
+            predictors: ["Packet_Rate", "Bandwidth", "Active_Connections", "CPU_Usage"],
+          },
+        }),
+      });
+      const body = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(body?.error?.message || "Could not fit linear baseline model.");
+    }
+    if (info.missingPolynomial) {
+      const resp = await fetch("/api/analysis/polynomial-regression", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          dataset_id: Number(info.datasetId),
+          params: {
+            response: "Response_Time",
+            predictor: "Packet_Rate",
+            degree: 2,
+            additional_predictors: ["Bandwidth", "Active_Connections", "CPU_Usage"],
+          },
+        }),
+      });
+      const body = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(body?.error?.message || "Could not fit polynomial model.");
+    }
+    pendingAutoFit = null;
+    await loadComparisonData();
+  } catch (err) {
+    clearComparison(err.message || "Could not fit missing models.");
+  }
 }
 
 async function loadComparisonData() {
@@ -266,17 +314,31 @@ async function loadComparisonData() {
     if (!datasetId && models.length) {
       datasetId = String(models[0].dataset_id);
       models = models.filter((model) => String(model.dataset_id) === datasetId);
+    } else if (!datasetId && datasets.length) {
+      datasetId = String(datasets[0].id);
     }
+    if (!datasetId) throw new Error("No dataset available. Upload or simulate a dataset first.");
+
     const linear = models.filter((item) => ["simple-regression", "multiple-regression"].includes(item.type)).sort((a, b) => b.id - a.id)[0];
     const polynomial = models.filter((item) => item.type === "polynomial-regression").sort((a, b) => b.id - a.id)[0];
-    if (!linear || !polynomial) throw new Error("Fit both a linear and a polynomial model on the selected dataset first.");
+    if (!linear || !polynomial) {
+      clearComparison("Fit both a linear and a polynomial model on the selected dataset first.", {
+        datasetId,
+        missingLinear: !linear,
+        missingPolynomial: !polynomial,
+      });
+      return;
+    }
+
+    const dataset = datasets.find((item) => String(item.id) === String(datasetId));
+    const folds = Math.min(5, Math.max(2, Number(dataset?.rows || 5)));
 
     const comparisonResponse = await fetch("/api/analysis/model-comparison", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         dataset_id: Number(datasetId),
-        params: { model_ids: { linear: linear.id, polynomial: polynomial.id }, folds: 5 },
+        params: { model_ids: { linear: linear.id, polynomial: polynomial.id }, folds: folds },
       }),
     });
     const comparisonBody = await comparisonResponse.json().catch(() => ({}));
@@ -285,15 +347,15 @@ async function loadComparisonData() {
     const linearMetrics = result.find((row) => row.model === "linear");
     const polynomialMetrics = result.find((row) => row.model === "polynomial");
     if (!linearMetrics || !polynomialMetrics) throw new Error("The comparison did not return metrics for both models.");
-    const dataset = datasets.find((item) => String(item.id) === String(datasetId));
     const polynomialRunResponse = await fetch(`/api/analysis/runs/${polynomial.run_id}`);
     const polynomialRunBody = await polynomialRunResponse.json().catch(() => ({}));
     if (!polynomialRunResponse.ok) throw new Error("Could not load polynomial model settings.");
     const polynomialDegree = Number(polynomialRunBody?.data?.run?.params?.degree || 2);
+    pendingAutoFit = null;
     comparisonState.datasetId = Number(datasetId);
     comparisonState.datasetName = dataset?.name || `Dataset ${datasetId}`;
     comparisonState.rowCount = Number(dataset?.rows || 0);
-    comparisonState.cvFolds = 5;
+    comparisonState.cvFolds = folds;
     comparisonState.models = [
       { key: "linear", id: linear.id, run_id: linear.run_id, type: linear.type, name: "Linear", degree: 1, response: linear.response, predictors: linear.predictors, adjustedR2: Number(linearMetrics.adj_r_squared), cvRmse: Number(linearMetrics.cv_rmse), rationale: "Measured from the selected fitted model." },
       { key: "polynomial", id: polynomial.id, run_id: polynomial.run_id, type: polynomial.type, name: "Polynomial", degree: polynomialDegree, response: polynomial.response, predictors: polynomial.predictors, adjustedR2: Number(polynomialMetrics.adj_r_squared), cvRmse: Number(polynomialMetrics.cv_rmse), rationale: "Measured from the selected fitted model." },
@@ -335,6 +397,10 @@ async function loadComparisonData() {
 
 if (useSelectedModelButton) {
   useSelectedModelButton.addEventListener("click", () => {
+    if (pendingAutoFit) {
+      fitMissingModels(pendingAutoFit);
+      return;
+    }
     const selected = getModelByKey(comparisonState.selectedKey);
     if (!selected?.id) return;
     try {

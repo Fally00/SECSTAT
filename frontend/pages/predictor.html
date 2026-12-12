@@ -116,12 +116,12 @@
               <div class="form-field">
                 <label class="form-label" for="packet-rate">Packet rate</label>
                 <div class="input-group">
-                  <input class="form-input" type="number" id="packet-rate" name="Packet_Rate" value="5000" min="500" max="10000" step="100">
+                  <input class="form-input" type="number" id="packet-rate" name="Packet_Rate" value="5000" min="0" max="10000" step="50">
                   <span class="input-unit">packets / s</span>
                 </div>
-                <input class="form-range" type="range" id="packet-rate-range" min="500" max="10000" step="100" value="5000" aria-label="Packet rate slider">
+                <input class="form-range" type="range" id="packet-rate-range" min="0" max="10000" step="50" value="5000" aria-label="Packet rate slider">
                 <div class="form-range-limits">
-                  <span>500</span>
+                  <span>0</span>
                   <span>10,000</span>
                 </div>
               </div>
@@ -129,12 +129,12 @@
               <div class="form-field">
                 <label class="form-label" for="bandwidth">Bandwidth</label>
                 <div class="input-group">
-                  <input class="form-input" type="number" id="bandwidth" name="Bandwidth" value="70" min="10" max="100" step="1">
+                  <input class="form-input" type="number" id="bandwidth" name="Bandwidth" value="70" min="0" max="100" step="1">
                   <span class="input-unit">% utilization</span>
                 </div>
-                <input class="form-range" type="range" id="bandwidth-range" min="10" max="100" step="1" value="70" aria-label="Bandwidth slider">
+                <input class="form-range" type="range" id="bandwidth-range" min="0" max="100" step="1" value="70" aria-label="Bandwidth slider">
                 <div class="form-range-limits">
-                  <span>10%</span>
+                  <span>0%</span>
                   <span>100%</span>
                 </div>
               </div>
@@ -142,12 +142,12 @@
               <div class="form-field">
                 <label class="form-label" for="active-connections">Active connections</label>
                 <div class="input-group">
-                  <input class="form-input" type="number" id="active-connections" name="Active_Connections" value="1200" min="100" max="2500" step="50">
+                  <input class="form-input" type="number" id="active-connections" name="Active_Connections" value="1200" min="0" max="2500" step="10">
                   <span class="input-unit">concurrent</span>
                 </div>
-                <input class="form-range" type="range" id="active-connections-range" min="100" max="2500" step="50" value="1200" aria-label="Active connections slider">
+                <input class="form-range" type="range" id="active-connections-range" min="0" max="2500" step="10" value="1200" aria-label="Active connections slider">
                 <div class="form-range-limits">
-                  <span>100</span>
+                  <span>0</span>
                   <span>2,500</span>
                 </div>
               </div>
@@ -211,7 +211,7 @@
               <p class="card-description">Response time (ms)</p>
 
               <!-- Empty on purpose. charts.js (Nabila) will draw the Plotly chart inside this div -->
-              <div class="chart-container" id="predictor-chart"></div>
+              <div class="chart-container" id="predictor-chart" style="min-height: 320px;"></div>
 
               <div class="callout" id="chart-callout">
                 <p class="callout-title" id="callout-title">YOUR INPUT</p>
